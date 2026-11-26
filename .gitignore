@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+node_modules/
+.angular/
+dist/
+target/
+.idea/
+.vscode/
+.venv/
+__pycache__/
+.pytest_cache/
+.pio/
+*.log
+*.pem
+*.key
