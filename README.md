@@ -44,6 +44,10 @@ Na página da organização, abra **Dispositivos IoT**, cadastre um ID, vincule 
 
 Para outro ambiente, `MQTT_TLS_DIR` aponta para um diretório protegido com `server.crt`, `server.key`, `ca.crt` e `admin-password`. Monte somente a CA pública e a credencial administrativa no contêiner da API. O arquivo administrativo precisa ser legível pelo UID `10001` no contêiner e conter uma senha aleatória forte. O volume `mqtt-data` preserva o estado de autenticação e os dados persistentes do broker. Em uma instalação existente, trocar o conteúdo do arquivo inicial exige atualizar a credencial administrativa no broker pelo procedimento do Mosquitto antes de reiniciar a API. [Decisão de segurança](docs/adr/0005-mqtt-device-access.md)
 
+## Simular dispositivos em demonstração
+
+O simulador inclui cenários de escola, laboratório e indústria, com horários, consumo em standby, falhas e mensagens marcadas como simuladas. Para gerar exemplos locais, execute `python -m simulator --scenario school --devices 2 --steps 8 --dry-run` após instalar as dependências. A publicação MQTT usa a pilha e as credenciais do ambiente de demonstração. [Instalação e uso do simulador](docs/simulator.md)
+
 ## Desenvolvimento fora dos contêineres
 
 Use Java 17, Maven 3.9, Node.js 24 e PostgreSQL 17. Crie um banco local e defina `DATABASE_JDBC_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`, `AUTH_SIGNING_KEY` e `SERVER_PORT=8081` no processo em que a API executará. A URL JDBC inclui o host e o nome do banco, por exemplo `jdbc:postgresql://localhost:5432/eletromonitor`. Para testar links na versão Angular local, configure SMTP e `PUBLIC_URL=http://localhost:4200`. Use `AUTH_SECURE_COOKIES=false` apenas em loopback sem TLS.

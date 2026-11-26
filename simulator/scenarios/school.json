@@ -1,0 +1,23 @@
+{
+  "timezone": "America/Sao_Paulo",
+  "weekdays": [0, 1, 2, 3, 4],
+  "hours": ["07:00", "18:00"],
+  "breaks": [["09:40", "10:00"], ["12:00", "13:00"], ["15:40", "16:00"]],
+  "voltage": 220,
+  "frequency": 60,
+  "equipment": [
+    {"kind": "Lâmpadas", "area": "Sala de aula", "watts": 96, "standby": 0, "powerFactor": 0.95, "breakActive": true},
+    {"kind": "Ar-condicionado", "area": "Sala de aula", "watts": 1350, "standby": 5, "powerFactor": 0.92, "breakActive": true, "forgotten": 0.15},
+    {"kind": "Projetor", "area": "Sala de aula", "watts": 220, "standby": 2, "powerFactor": 0.88, "forgotten": 0.1},
+    {"kind": "Computador", "area": "Laboratório", "watts": 130, "standby": 4, "powerFactor": 0.9, "forgotten": 0.2},
+    {"kind": "Refrigerador", "area": "Cozinha", "watts": 280, "standby": 10, "powerFactor": 0.8, "dutyCycle": 0.45, "continuous": true}
+  ],
+  "faults": {
+    "duplicate": {"every": 41, "offset": 6},
+    "delay": {"every": 53, "offset": 14, "duration": 3},
+    "disconnect": {"every": 109, "offset": 21, "duration": 3},
+    "sensor": {"every": 83, "offset": 36, "duration": 2},
+    "reboot": {"every": 131, "offset": 47},
+    "spike": {"every": 97, "offset": 18}
+  }
+}

@@ -81,7 +81,9 @@ jobs:
         run: |
           python3 infrastructure/mosquitto/generate_dev_tls.py
           python3 -m venv "$RUNNER_TEMP/mqtt-venv"
-          "$RUNNER_TEMP/mqtt-venv/bin/pip" install -r tests/integration/requirements-mqtt.txt
+          "$RUNNER_TEMP/mqtt-venv/bin/pip" install -r simulator/requirements-dev.txt
+          "$RUNNER_TEMP/mqtt-venv/bin/python" -m ruff check simulator tests/integration/simulator_flow.py
+          "$RUNNER_TEMP/mqtt-venv/bin/python" -m pytest -q simulator/tests
           "$RUNNER_TEMP/mqtt-venv/bin/python" tests/integration/mqtt_contract_checks.py
       - run: docker compose -f docker-compose.yml -f docker-compose.mail.yml -f docker-compose.mqtt.yml config --quiet
       - run: docker compose -f docker-compose.yml -f docker-compose.mail.yml -f docker-compose.mqtt.yml up --build --wait --wait-timeout 120

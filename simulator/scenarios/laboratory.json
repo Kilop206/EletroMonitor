@@ -1,0 +1,22 @@
+{
+  "timezone": "America/Sao_Paulo",
+  "weekdays": [0, 1, 2, 3, 4, 5],
+  "hours": ["08:00", "20:00"],
+  "breaks": [["12:00", "13:00"]],
+  "voltage": 220,
+  "frequency": 60,
+  "equipment": [
+    {"kind": "Computador", "area": "Laboratório de informática", "watts": 240, "standby": 5, "powerFactor": 0.92, "forgotten": 0.2},
+    {"kind": "Lâmpadas", "area": "Laboratório de informática", "watts": 80, "standby": 0, "powerFactor": 0.95},
+    {"kind": "Ar-condicionado", "area": "Laboratório técnico", "watts": 1600, "standby": 6, "powerFactor": 0.92, "breakActive": true, "forgotten": 0.15},
+    {"kind": "Motor de bancada", "area": "Laboratório técnico", "watts": 600, "standby": 10, "powerFactor": 0.77, "dutyCycle": 0.4}
+  ],
+  "faults": {
+    "duplicate": {"every": 31, "offset": 2},
+    "delay": {"every": 49, "offset": 5, "duration": 4},
+    "disconnect": {"every": 89, "offset": 11, "duration": 2},
+    "sensor": {"every": 71, "offset": 14, "duration": 3},
+    "reboot": {"every": 101, "offset": 24},
+    "spike": {"every": 47, "offset": 7}
+  }
+}

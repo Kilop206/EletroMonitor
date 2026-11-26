@@ -1,0 +1,22 @@
+{
+  "timezone": "America/Sao_Paulo",
+  "weekdays": [0, 1, 2, 3, 4, 5],
+  "hours": ["06:00", "22:00"],
+  "breaks": [["12:00", "12:40"], ["18:00", "18:30"]],
+  "voltage": 380,
+  "frequency": 60,
+  "equipment": [
+    {"kind": "Motor de esteira", "area": "Linha de montagem", "watts": 4500, "standby": 30, "powerFactor": 0.82, "dutyCycle": 0.9, "forgotten": 0.1},
+    {"kind": "Compressor industrial", "area": "Utilidades", "watts": 8500, "standby": 100, "powerFactor": 0.84, "dutyCycle": 0.6, "breakActive": true},
+    {"kind": "Refrigeração industrial", "area": "Câmara fria", "watts": 5600, "standby": 75, "powerFactor": 0.89, "dutyCycle": 0.65, "continuous": true},
+    {"kind": "Lâmpadas", "area": "Galpão", "watts": 550, "standby": 0, "powerFactor": 0.95, "breakActive": true}
+  ],
+  "faults": {
+    "duplicate": {"every": 47, "offset": 3},
+    "delay": {"every": 61, "offset": 7, "duration": 3},
+    "disconnect": {"every": 113, "offset": 19, "duration": 4},
+    "sensor": {"every": 79, "offset": 28, "duration": 3},
+    "reboot": {"every": 139, "offset": 41},
+    "spike": {"every": 59, "offset": 9}
+  }
+}

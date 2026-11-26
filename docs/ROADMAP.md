@@ -83,12 +83,16 @@ Decisões em [ADR 0005](adr/0005-mqtt-device-access.md), detalhes em [Protocolo 
 
 ### M05 — Device Simulator
 
-**Estado** Planejada. **Dependências** M04. **Objetivo** Reproduzir o fluxo IoT isolado, sem hardware.
+**Estado** Entregue com verificação local. **Dependências** M04. **Objetivo** Reproduzir o fluxo IoT isolado, sem hardware.
 
-- Entregar CLI Python/Paho com configuração JSON ou YAML, catálogo de equipamentos e cenários com semente, relógio e intervalos controláveis.
+- Entregar CLI Python/Paho com configuração JSON, catálogo de equipamentos e cenários com semente, relógio e intervalos controláveis.
 - Implementar escola, laboratório e cenário industrial com expediente, intervalos, finais de semana, standby, picos, temperatura e esquecimentos.
 - Injetar duplicação, atraso, queda, reinício e falha de sensor. Testar reprodutibilidade, contratos MQTT, LWT e falhas por conexão de integração.
 - Documentar provisionamento e inicialização do perfil exclusivo de demonstração, com marcação de toda amostra simulada.
+
+Em 2026-11-26, Ruff, oito casos Pytest, quatro testes de contratos e a integração via API REST e MQTT com TLS passaram. Um observador MQTT confirmou QoS 1, LWT, reconexão, atraso de leituras, identificação de duplicatas, falha de sensor e zeragem do contador após reinício. Uma segunda execução cadastrou e conectou 20 dispositivos a uma escola de demonstração. Trivy não encontrou vulnerabilidades altas ou críticas nas dependências Python resolvidas.
+
+O simulador utiliza cenários em JSON e mantém as leituras não confirmadas em memória durante a execução. A persistência e a deduplicação na API entram na M06. [Guia do simulador](simulator.md) · [ADR 0006](adr/0006-isolated-device-simulation.md)
 
 ### M06 — Telemetry Ingestion
 

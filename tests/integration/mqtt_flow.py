@@ -13,6 +13,7 @@ from uuid import uuid4
 from paho.mqtt import client as mqtt
 
 from mqtt_contract_checks import FIXTURES, encode, validate
+import simulator_flow
 
 CONTROL = "$CONTROL/dynamic-security/v1"
 
@@ -139,13 +140,15 @@ def run(owner, other, organization, other_id, organization_settings, directory, 
     config_topic = a["topicPrefix"] + "/config"
     observer_name = "test-observer-" + uuid4().hex
     observer_password = secrets.token_urlsafe(32)
+    observations = [(kind, f"{a['topicPrefix']}/{channel}")
+                    for channel in simulator_flow.CHANNELS for kind in ("subscribeLiteral", "publishClientReceive")]
+    observations.append(("publishClientSend", config_topic))
     with Client(port, ca, "admin", admin_password) as admin:
         assert not admin.connected.get(timeout=8).is_failure
         admin.subscribe(CONTROL + "/response")
         command(admin, [{"command": "createRole", "rolename": observer_name, "acls": [
-            {"acltype": kind, "topic": topic, "allow": True} for kind, topic in (
-                ("subscribeLiteral", status_topic), ("publishClientReceive", status_topic), ("publishClientSend", config_topic),
-            )]}, {"command": "createClient", "username": observer_name, "password": observer_password,
+            {"acltype": kind, "topic": topic, "allow": True} for kind, topic in observations
+            ]}, {"command": "createClient", "username": observer_name, "password": observer_password,
                   "roles": [{"rolename": observer_name}]}])
         try:
             with ExitStack() as clients:
@@ -173,6 +176,7 @@ def run(owner, other, organization, other_id, organization_settings, directory, 
                 probe.abrupt_disconnect()
                 assert validate(status_topic, observer.messages.get(timeout=8).payload)["reason"] == "CONNECTION_LOST"
                 assert owner.organization("GET", first_path + "/connection", 200)["state"] == "OFFLINE"
+                simulator_flow.run(observer, a, ca, port)
         finally:
             command(admin, [{"command": "deleteClient", "username": observer_name}, {"command": "deleteRole", "rolename": observer_name}])
 
