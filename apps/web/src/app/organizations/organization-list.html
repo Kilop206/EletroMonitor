@@ -11,7 +11,10 @@
   } @else {
     <ul class="records">
       @for (organization of organizations(); track organization.id) {
-        <li><a [routerLink]="['/organizacoes', organization.id]">{{ organization.name }}</a>
+        <li><div class="actions">
+            <a [routerLink]="['/organizacoes', organization.id]">{{ organization.name }}</a>
+            <a [routerLink]="['/organizacoes', organization.id, 'painel']" [attr.aria-label]="'Painel energético de ' + organization.name">Painel energético ↗</a>
+          </div>
           <span class="description">{{ roleLabel(organization.role) }} · {{ organization.timezone }}</span></li>
       }
     </ul>

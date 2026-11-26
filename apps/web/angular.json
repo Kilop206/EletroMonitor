@@ -15,7 +15,8 @@
             "index": "src/index.html",
             "outputPath": "dist/web",
             "tsConfig": "tsconfig.json",
-            "styles": ["src/styles.css"]
+            "styles": ["src/styles.css", "src/app/home.css", "src/app/dashboard/dashboard.css"],
+            "assets": [{"glob": "**/*", "input": "public"}]
           },
           "configurations": {
             "production": {

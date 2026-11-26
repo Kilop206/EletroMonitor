@@ -33,6 +33,7 @@ export const routes: Routes = [
   { path: 'perfil', canActivate: [authenticated], title: 'Perfil | EletroMonitor', loadComponent: () => import('./identity/profile-page').then((module) => module.ProfilePage) },
   { path: 'organizacoes', canActivate: [authenticated], title: 'Organizações | EletroMonitor', loadComponent: organizationList },
   { path: 'administracao', canActivate: [platformAdmin], title: 'Administração | EletroMonitor', loadComponent: organizationList, data: { admin: true } },
+  { path: 'organizacoes/:id/painel', canActivate: [authenticated], title: 'Painel energético | EletroMonitor', loadComponent: () => import('./dashboard/dashboard-page').then((module) => module.DashboardPage) },
   { path: 'organizacoes/:id/instalacoes/:nodeId', canActivate: [authenticated], title: 'Instalação | EletroMonitor', loadComponent: installationPage },
   { path: 'organizacoes/:id/instalacoes', canActivate: [authenticated], title: 'Instalações | EletroMonitor', loadComponent: installationPage },
   { path: 'organizacoes/:id/dispositivos/:deviceId', canActivate: [authenticated], title: 'Dispositivo IoT | EletroMonitor', loadComponent: devicePage },

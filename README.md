@@ -48,6 +48,8 @@ A sobreposição MQTT habilita a ingestão e o histórico no PostgreSQL. A confi
 
 O módulo de energia calcula consumo em kWh e custo variável por período, dispositivo ou instalação. Cadastre tarifas por vigência e designe medidores de referência para consultar totais por organização sem somar cargas sobrepostas. As respostas incluem cobertura, origem das medições e tarifas aplicadas. [API de energia e custo](docs/api/energy.md)
 
+Na interface de uma organização, abra **Painel energético** para filtrar e comparar períodos, consultar grandezas elétricas, acompanhar a presença dos dispositivos e exportar a análise em CSV. O tema e o idioma podem ser ajustados na própria interface. [Guia do painel](docs/dashboard.md)
+
 ## Simular dispositivos em demonstração
 
 O simulador inclui cenários de escola, laboratório e indústria, com horários, consumo em standby, falhas e mensagens marcadas como simuladas. Para gerar exemplos locais, execute `python -m simulator --scenario school --devices 2 --steps 8 --dry-run` após instalar as dependências. A publicação MQTT usa a pilha e as credenciais do ambiente de demonstração. [Instalação e uso do simulador](docs/simulator.md)

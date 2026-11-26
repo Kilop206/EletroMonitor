@@ -1,0 +1,49 @@
+@let english = preferences.locale() === 'en-US';
+<div class="landing">
+  <section class="landing-hero" aria-labelledby="landing-title">
+    <div class="landing-message">
+      <p class="landing-kicker">{{ english ? 'Open-source energy monitoring' : 'Monitoramento energético de código aberto' }}</p>
+      <h1 id="landing-title">{{ english ? 'Know where your' : 'Entenda para onde' }} <span>{{ english ? 'energy goes.' : 'vai sua energia.' }}</span></h1>
+      <p class="landing-lead">{{ english
+        ? 'Track electricity use across your facilities, compare periods, and see how consumption affects your costs.'
+        : 'Acompanhe o uso de eletricidade nas suas instalações, compare períodos e veja como o consumo afeta seus custos.' }}</p>
+      <div class="landing-actions">
+        <a class="landing-cta" [routerLink]="session.profile() ? '/organizacoes' : '/entrar'">
+          {{ session.profile() ? (english ? 'Open organizations' : 'Abrir organizações') : (english ? 'Sign in to EletroMonitor' : 'Entrar no EletroMonitor') }}
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href="#como-funciona">{{ english ? 'How it works' : 'Como funciona' }}</a>
+      </div>
+    </div>
+    <figure class="landing-photo">
+      <img src="/solar-field.jpg" width="960" height="720" fetchpriority="high"
+        [alt]="english ? 'Aerial view of a solar array surrounded by fields' : 'Vista aérea de painéis solares cercados por campos'">
+      <figcaption>David Kosling / USDA</figcaption>
+    </figure>
+  </section>
+  <section id="como-funciona" class="landing-process" [attr.aria-label]="english ? 'How it works' : 'Como funciona'">
+    <div>
+      <h2>{{ english ? 'Connect meters' : 'Conecte medidores' }}</h2>
+      <p>{{ english ? 'Organize facilities and deliver readings securely over MQTT.' : 'Organize suas instalações e envie leituras por MQTT com TLS.' }}</p>
+    </div>
+    <div>
+      <h2>{{ english ? 'Track consumption' : 'Acompanhe o consumo' }}</h2>
+      <p>{{ english ? 'Review kWh, electrical measurements and data coverage in one dashboard.' : 'Consulte kWh, grandezas elétricas e cobertura de dados no painel.' }}</p>
+    </div>
+    <div>
+      <h2>{{ english ? 'Compare and export' : 'Compare e exporte' }}</h2>
+      <p>{{ english ? 'Review variable costs using your tariffs and export the filtered data.' : 'Analise o custo variável com suas tarifas e exporte os dados filtrados.' }}</p>
+    </div>
+  </section>
+  <section aria-labelledby="health-heading" class="landing-status">
+    <h2 id="health-heading">{{ english ? 'System availability' : 'Disponibilidade do sistema' }}</h2>
+    <p role="status" class="health-status" [attr.data-health]="health()">
+      @switch (health()) {
+        @case ('checking') { {{ english ? 'Checking API availability…' : 'Verificando a conexão com a API…' }} }
+        @case ('available') { {{ english ? 'API available' : 'API disponível' }} }
+        @case ('unavailable') { {{ english ? 'API unavailable' : 'API indisponível' }} }
+      }
+    </p>
+    <button type="button" [disabled]="health() === 'checking'" (click)="refreshHealth()">{{ english ? 'Check again' : 'Verificar novamente' }}</button>
+  </section>
+</div>

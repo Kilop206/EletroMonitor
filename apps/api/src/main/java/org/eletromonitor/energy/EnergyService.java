@@ -29,7 +29,8 @@ class EnergyService {
     }
 
     record MeterResult(UUID deviceId, String mqttId, UUID installationId, String name, int samples,
-                       int counterResets, Electrical.Sample latestSample) {}
+                       int counterResets, Electrical.Sample latestSample, Electrical.Sample latestActiveSample, EnergyCalculation.Result result,
+                       ElectricalStatistics.Snapshot electrical) {}
     record Summary(OffsetDateTime from, OffsetDateTime to, String timezone, EnergyCalculation.Grouping grouping,
                    boolean simulated, int maxGapSeconds, String currency, List<MeterResult> meters,
                    EnergyCalculation.Result total, List<EnergyCalculation.Bucket> buckets,
@@ -59,7 +60,7 @@ class EnergyService {
                     series.accept(reading);
                 });
             meters.add(new MeterResult(meter.deviceId(), meter.mqttId(), meter.installationId(), meter.name(),
-                series.samples(), series.counterResets(), series.latest()));
+                series.samples(), series.counterResets(), series.latest(), series.latestActive(), series.result(), series.electrical()));
         }
         return new Summary(from, to, owner.timezone(), grouping, readings.simulated(), maxGapSeconds, calculation.currency(),
             meters, calculation.total(), calculation.buckets(), calculation.appliedTariffs());

@@ -4,6 +4,7 @@ import math
 from datetime import UTC, datetime, timedelta
 from urllib.parse import urlencode
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 from mqtt_contract_checks import encode
 from telemetry_flow import await_value, timestamp
@@ -96,6 +97,20 @@ def run(owner, other, organization, other_org_devices, other_user, unit, connect
     assert math.isclose(sum(row["result"]["energyKwh"] or 0 for row in parent_result["buckets"]), 0.24, abs_tol=1e-9)
     assert summary(installationId=circuit)["total"] == total
     assert summary(maxGapSeconds=30)["total"]["energyKwh"] is None
+    calendar = ZoneInfo("America/Sao_Paulo")
+    dashboard_query = urlencode({
+        "from": start.astimezone(calendar).date(), "through": (start + timedelta(seconds=120)).astimezone(calendar).date(),
+        "installationId": circuit, "compare": "true",
+    })
+    dashboard = endpoint + "/dashboard?" + dashboard_query
+    other.organization("GET", dashboard, 404)
+    report = owner.organization("GET", dashboard, 200)
+    assert report["current"]["total"]["energyKwh"] == 0.24
+    assert report["current"]["meters"][0]["electrical"]["peakActivePower"] == 212
+    assert report["places"][0]["spaceId"]
+    assert report["previous"]["total"]["energyKwh"] is None
+    scopes = owner.organization("GET", endpoint + "/dashboard/scopes?" + urlencode({"search": "ESP32-CIRCUIT"}), 200)
+    assert len(scopes["items"]) == 1 and scopes["items"][0]["id"] == main_id
 
     load = await_value(lambda: summary(installationId=equipment), lambda it: it["total"]["complete"])
     assert load["total"]["estimatedKwh"] == 0.014666667 and load["total"]["variableCost"] == 0.015033333

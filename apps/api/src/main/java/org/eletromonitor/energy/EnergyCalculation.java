@@ -39,7 +39,7 @@ final class EnergyCalculation {
                   BigDecimal integratedKwh, BigDecimal variableCost, BigDecimal unpricedEnergyKwh,
                   BigDecimal expectedMeterSeconds, BigDecimal coveredMeterSeconds, BigDecimal pricedMeterSeconds,
                   BigDecimal coverage, boolean complete) {}
-    record Bucket(OffsetDateTime from, OffsetDateTime to, Result result) {}
+    record Bucket(OffsetDateTime from, OffsetDateTime to, Result result, ElectricalStatistics.Snapshot electrical) {}
 
     EnergyCalculation(Instant from, Instant to, Duration maxGap, ZoneId zone, Grouping grouping,
                       int meterCount, List<Tariff> tariffVersions) {
@@ -65,7 +65,8 @@ final class EnergyCalculation {
 
     List<Bucket> buckets() {
         return buckets.entrySet().stream().map(entry -> new Bucket(entry.getKey().atZone(zone).toOffsetDateTime(),
-            entry.getValue().end.atZone(zone).toOffsetDateTime(), entry.getValue().result(entry.getKey(), meterCount))).toList();
+            entry.getValue().end.atZone(zone).toOffsetDateTime(), entry.getValue().result(entry.getKey(), meterCount),
+            entry.getValue().electrical.snapshot())).toList();
     }
 
     Series series(UUID installation, boolean scoped) { return new Series(installation, scoped); }
@@ -73,9 +74,11 @@ final class EnergyCalculation {
     final class Series {
         private final UUID installation;
         private final boolean scoped;
+        private final Totals meterTotal = new Totals(to);
         private Reading previous;
         private Electrical.Sample previousPower;
         private Electrical.Sample latest;
+        private Electrical.Sample latestActive;
         private int samples;
         private int counterResets;
 
@@ -85,8 +88,11 @@ final class EnergyCalculation {
         }
 
         Electrical.Sample latest() { return latest; }
+        Electrical.Sample latestActive() { return latestActive; }
         int samples() { return samples; }
         int counterResets() { return counterResets; }
+        Result result() { return meterTotal.result(from, 1); }
+        ElectricalStatistics.Snapshot electrical() { return meterTotal.electrical.snapshot(); }
 
         void accept(Reading reading) {
             if (reading.restart()) {
@@ -99,7 +105,10 @@ final class EnergyCalculation {
             Electrical.Sample power = Electrical.normalize(reading);
             if (belongs(reading) && within(reading.at())) {
                 latest = power;
+                if (power.activePower() != null) latestActive = power;
                 samples++;
+                meterTotal.electrical.observe(power);
+                if (!buckets.isEmpty()) buckets.floorEntry(reading.at()).getValue().electrical.observe(power);
             }
             if (previous != null && belongs(reading) && Objects.equals(previous.installationId(), reading.installationId())) {
                 accumulate(previous, reading, previousPower, power);
@@ -124,12 +133,12 @@ final class EnergyCalculation {
             if (elapsed.compareTo(maxGap) > 0 || (delta == null && (a.activePower() == null || b.activePower() == null))) return;
             boolean estimated = left.estimated() || right.estimated() || (delta == null
                 && (a.activePowerSource() == Electrical.Source.ESTIMATED || b.activePowerSource() == Electrical.Source.ESTIMATED));
-            addInterval(left.at(), seconds(elapsed), a.activePower(), b.activePower(), delta, estimated, start, end);
+            addInterval(left.at(), seconds(elapsed), a.activePower(), b.activePower(), delta, estimated, start, end, meterTotal);
         }
     }
 
     private void addInterval(Instant origin, BigDecimal intervalSeconds, BigDecimal a, BigDecimal b, BigDecimal counter,
-                             boolean estimated, Instant start, Instant end) {
+                             boolean estimated, Instant start, Instant end, Totals meter) {
         for (Instant cursor = start; cursor.isBefore(end); ) {
             Totals bucket = buckets.isEmpty() ? null : buckets.floorEntry(cursor).getValue();
             var tariffEntry = tariffs.floorEntry(cursor);
@@ -142,6 +151,7 @@ final class EnergyCalculation {
                 : positiveArea(interpolate(a, b, origin, cursor, intervalSeconds),
                     interpolate(a, b, origin, finish, intervalSeconds), duration).divide(WATT_SECONDS_PER_KWH, DECIMAL128);
             total.add(kwh, duration, estimated, counter != null, tariff);
+            meter.add(kwh, duration, estimated, counter != null, tariff);
             if (bucket != null) bucket.add(kwh, duration, estimated, counter != null, tariff);
             if (tariff != null) applied.put(tariff.effectiveAt(), tariff);
             cursor = finish;
@@ -185,6 +195,7 @@ final class EnergyCalculation {
 
     private static final class Totals {
         private final Instant end;
+        private final ElectricalStatistics electrical = new ElectricalStatistics();
         private BigDecimal energy = ZERO;
         private BigDecimal estimated = ZERO;
         private BigDecimal counter = ZERO;

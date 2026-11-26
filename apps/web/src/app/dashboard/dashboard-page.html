@@ -1,0 +1,220 @@
+@let text = copy();
+<div class="dashboard-layout">
+  <aside class="dashboard-sidebar">
+    <a class="dashboard-brand" routerLink="/"><span class="brand-mark" aria-hidden="true"></span><span>EletroMonitor</span></a>
+    <nav [attr.aria-label]="text.navigation">
+      <a class="dashboard-nav-active" [routerLink]="[...root, 'painel']" aria-current="page"><span aria-hidden="true">▦</span>{{ text.dashboard }}</a>
+      <a [routerLink]="root"><span aria-hidden="true">◇</span>{{ text.organization }}</a>
+      <a [routerLink]="[...root, 'instalacoes']"><span aria-hidden="true">▤</span>{{ text.installations }}</a>
+      <a [routerLink]="[...root, 'dispositivos']"><span aria-hidden="true">◎</span>{{ text.devices }}</a>
+    </nav>
+    <div class="dashboard-side-bottom">
+      <a routerLink="/organizacoes">{{ text.organizations }} <span aria-hidden="true">↗</span></a>
+      <a routerLink="/perfil">{{ text.profile }}</a>
+      <em-preferences />
+    </div>
+  </aside>
+
+  <div class="dashboard-content">
+    <header class="dashboard-titlebar">
+      <div>
+        @if (organization(); as current) {
+          <a class="dashboard-breadcrumb" [routerLink]="root">{{ current.name }}</a>
+        }
+        <h1>{{ text.dashboard }}</h1>
+        @if (filter(); as applied) {
+          <p>{{ applied.scope ? scopeName(applied.scope) : text.all }} <span aria-hidden="true">·</span> {{ organization()?.timezone }}</p>
+        }
+      </div>
+      <button type="button" [disabled]="loading()" (click)="refresh()"><span aria-hidden="true">↻</span> {{ text.refresh }}</button>
+    </header>
+
+    @if (organization()) {
+      <section class="dashboard-panel dashboard-filters" aria-labelledby="dashboard-filter-title">
+        <div class="dashboard-filter-heading">
+          <h2 id="dashboard-filter-title">{{ text.filters }}</h2>
+          <div class="dashboard-period" [attr.aria-label]="text.periods">
+            @for (preset of presets; track preset) {
+              <button type="button" [disabled]="loading()" [attr.aria-pressed]="selectedPreset() === preset" (click)="choosePeriod(preset)">{{ text[preset] }}</button>
+            }
+          </div>
+        </div>
+        <form class="dashboard-filter-form" (submit)="apply($event)">
+          <label>{{ text.scope }}
+            <select #scope [value]="selectedScope()?.id ?? ''" (change)="setScope(scope.value)">
+              <option value="" [selected]="selectedScope() === null">{{ text.all }}</option>
+              @if (selectedScope(); as selected) {
+                @if (filteredOut(selected)) { <option [value]="selected.id" [selected]="true">{{ scopeName(selected) }}</option> }
+              }
+              @for (option of scopes().items; track option.id) {
+                <option [value]="option.id" [selected]="selectedScope()?.id === option.id">{{ scopeName(option) }}</option>
+              }
+            </select>
+          </label>
+          <label>{{ text.from }}
+            <input #start type="date" required [max]="through() || today()" [value]="from()" (input)="changeDate('from', start.value)">
+          </label>
+          <label>{{ text.through }}
+            <input #end type="date" required [min]="from()" [max]="today()" [value]="through()" (input)="changeDate('through', end.value)">
+          </label>
+          <button type="submit" class="primary" [disabled]="loading()">{{ text.apply }}</button>
+        </form>
+        <details class="dashboard-scope-search">
+          <summary>{{ text.scopeSearch }}</summary>
+          <form class="dashboard-search" (submit)="search(query.value, $event)">
+            <label>{{ text.scopeSearch }} <input #query type="search" maxlength="120" [placeholder]="text.scopePlaceholder"></label>
+            <button type="submit" [disabled]="lookingUp()">{{ text.search }}</button>
+          </form>
+          @if (scopeError(); as scopeProblem) { <p class="error" role="alert">{{ text[scopeProblem] }}</p> }
+        </details>
+        @if (scopes().hasMore) { <p class="dashboard-note">{{ text.moreScopes }}</p> }
+      </section>
+    }
+
+    @if (loading()) {
+      <p class="dashboard-notice" role="status">{{ text.loading }}</p>
+    }
+    @if (error(); as problem) {
+      <div class="dashboard-notice dashboard-error" role="alert">
+        <span>{{ text[problem] }}</span>
+        <button type="button" (click)="refresh()">{{ text.retry }}</button>
+      </div>
+    }
+    @if (message(); as feedback) { <p class="dashboard-notice dashboard-feedback" role="status">{{ text[feedback] }}</p> }
+
+    @if (data(); as report) {
+      <div class="dashboard-origin">
+        <span>{{ text.dataSource }}</span>
+        <strong [class.is-simulated]="report.current.simulated">{{ report.current.simulated ? text.simulated : text.field }}</strong>
+      </div>
+      <dl class="dashboard-kpis">
+        <div class="dashboard-panel dashboard-kpi dashboard-kpi-energy">
+          <dt>{{ text.energy }}</dt>
+          <dd>{{ number(report.current.total.energyKwh, 'kWh') }}</dd>
+          @if (report.current.total.energyKwh !== null) {
+            <dd class="dashboard-kpi-note">{{ text.estimated }} {{ number(report.current.total.estimatedKwh, 'kWh') }}</dd>
+          }
+        </div>
+        <div class="dashboard-panel dashboard-kpi">
+          <dt>{{ text.cost }}</dt>
+          <dd>{{ money(report.current.total.variableCost, report.current.currency) }}</dd>
+          @if (report.current.total.variableCost === null && report.current.total.energyKwh !== null) {
+            <dd class="dashboard-kpi-note">{{ text.noTariff }}</dd>
+          }
+          @if (report.current.total.unpricedEnergyKwh; as unpriced) {
+            <dd class="dashboard-kpi-note">{{ text.unpriced }} {{ number(unpriced, 'kWh') }}</dd>
+          }
+        </div>
+        <div class="dashboard-panel dashboard-kpi">
+          <dt>{{ text.coverage }}</dt>
+          <dd>{{ report.current.total.coverage === null ? '—' : number(report.current.total.coverage * 100, '%') }}</dd>
+          @if (report.current.total.coverage !== null) {
+            <dd class="dashboard-kpi-note">{{ report.current.total.complete ? text.fullCoverage : text.insufficient }}</dd>
+          }
+        </div>
+        <div class="dashboard-panel dashboard-kpi">
+          <dt>{{ text.latestPower }}</dt>
+          @if (lastPower(); as reading) {
+            <dd>{{ number(reading.sample.activePower, 'W') }}</dd>
+            <dd class="dashboard-kpi-note">{{ reading.meter.name }} · <time [attr.datetime]="reading.sample.eventAt">{{ date(reading.sample.eventAt) }}</time></dd>
+            @if (reading.sample.activePowerSource === 'ESTIMATED') { <dd class="dashboard-kpi-note">{{ text.estimatedPower }}</dd> }
+          } @else {
+            <dd>—</dd><dd class="dashboard-kpi-note">{{ text.noReading }}</dd>
+          }
+        </div>
+      </dl>
+      <div class="dashboard-analysis-grid">
+        <section class="dashboard-panel dashboard-analysis" aria-labelledby="dashboard-analysis-title">
+          <div class="dashboard-analysis-heading">
+            <div>
+              <h2 id="dashboard-analysis-title">{{ text[analysis()] }}</h2>
+              @if (chartHint()) { <p class="dashboard-note">{{ chartHint() }}</p> }
+            </div>
+            <label>{{ text.analysis }}
+              <select #view [value]="analysis()" (change)="changeAnalysis(view.value)" [disabled]="loading()">
+                @for (option of options; track option) { <option [value]="option">{{ text[option] }}</option> }
+              </select>
+            </label>
+          </div>
+          <div class="dashboard-chart-toolbar">
+            @if (analysis() === 'consumption') {
+              <button type="button" [attr.aria-pressed]="compare()" (click)="toggleComparison()">{{ text.compare }}</button>
+            }
+            <button type="button" [disabled]="!hasPlot()" (click)="exportCsv()">{{ text.export }}</button>
+            @if (hasPlot() && plot()?.unit; as unit) { <span class="dashboard-chart-unit">{{ unit }}</span> }
+          </div>
+          @if (report.comparisonLimited && analysis() === 'consumption') { <p class="dashboard-note">{{ text.compareLimited }}</p> }
+          @if (plot(); as chart) {
+            @if (hasPlot()) {
+              @defer (on immediate) {
+                <em-dashboard-chart [plot]="chart" />
+              } @placeholder {
+                <p class="dashboard-note" role="status">{{ text.loading }}</p>
+              }
+              <details class="dashboard-table">
+                <summary>{{ text.table }}</summary>
+                <div class="dashboard-table-scroll">
+                  <table>
+                    <thead><tr><th scope="col">{{ text.label }}</th><th scope="col">{{ text.nowPeriod }} ({{ chart.unit }})</th>
+                      @if (chart.comparison) { <th scope="col">{{ text.previousPeriod }} ({{ chart.unit }})</th> }
+                    </tr></thead>
+                    <tbody>
+                      @for (row of chart.rows; track row.key) {
+                        <tr><th scope="row">{{ row.label }}</th><td>{{ number(row.value) }}</td>
+                          @if (chart.comparison) { <td>{{ number(row.previous) }}</td> }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            } @else {
+              <div class="dashboard-empty">
+                <h3>{{ text.empty }}</h3>
+                <p>{{ isHourlyLimited() ? text.hourlyLimit : report.current.meters.length === 0 ? text.noReferences : text.emptyScope }}</p>
+              </div>
+            }
+          }
+        </section>
+        <aside class="dashboard-panel dashboard-presence" aria-labelledby="dashboard-presence-title">
+          <h2 id="dashboard-presence-title">{{ text.presence }}</h2>
+          <dl>
+            <div><dt><span class="dashboard-dot is-online" aria-hidden="true"></span>{{ text.connected }}</dt><dd>{{ number(report.presence.online) }}</dd></div>
+            <div><dt><span class="dashboard-dot is-offline" aria-hidden="true"></span>{{ text.disconnected }}</dt><dd>{{ number(report.presence.offline) }}</dd></div>
+            <div><dt><span class="dashboard-dot" aria-hidden="true"></span>{{ text.unknown }}</dt><dd>{{ number(report.presence.unknown) }}</dd></div>
+          </dl>
+          <p class="dashboard-note">{{ text.checkedAt }} <time [attr.datetime]="report.presence.checkedAt">{{ date(report.presence.checkedAt) }}</time></p>
+          <p class="dashboard-meters"><span>{{ text.selectedMeters }}</span><strong>{{ number(report.current.meters.length) }}</strong></p>
+          <a [routerLink]="[...root, 'dispositivos']">{{ text.devices }} <span aria-hidden="true">↗</span></a>
+        </aside>
+      </div>
+    }
+    @if (canSetReference()) {
+      <details class="dashboard-panel dashboard-setup">
+        <summary>{{ text.setup }}</summary>
+        <div class="dashboard-setup-forms">
+          @if (canSetTariff()) {
+            <form (submit)="saveTariff($event)">
+              <h2>{{ text.tariff }}</h2>
+              <label>{{ text.effective }} <input type="datetime-local" name="effective" required></label>
+              <label>{{ text.price }} <input type="number" name="price" min="0" max="999999.999999" step=".000001" required></label>
+              <label>{{ text.currency }} <input name="currency" maxlength="3" minlength="3" pattern="[A-Za-z]{3}" value="BRL" required></label>
+              <button type="submit" [disabled]="saving() || loading()">{{ text.saveTariff }}</button>
+            </form>
+          }
+          <form (submit)="saveReference($event)">
+            <h2>{{ text.meter }}</h2>
+            <label>{{ text.reference }}
+              <select name="device" required>
+                <option value="">{{ text.choose }}</option>
+                @for (device of eligibleDevices(); track device.id) { <option [value]="device.id">{{ scopeName(device) }}</option> }
+              </select>
+            </label>
+            <button type="submit" [disabled]="saving() || loading() || eligibleDevices().length === 0">{{ text.saveMeter }}</button>
+          </form>
+        </div>
+        @if (setupError(); as issue) { <p class="error" role="alert">{{ text[issue] }}</p> }
+      </details>
+    }
+  </div>
+</div>

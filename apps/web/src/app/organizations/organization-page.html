@@ -6,6 +6,7 @@
   <h1>{{ current.name }}</h1>
   <p class="description">{{ roleLabel(current.role) }} · {{ current.timezone }}</p>
   <nav class="actions" aria-label="Recursos da organização">
+    <a [routerLink]="['/organizacoes', current.id, 'painel']">Painel energético</a>
     <a [routerLink]="['/organizacoes', current.id, 'instalacoes']">Instalações</a>
     <a [routerLink]="['/organizacoes', current.id, 'dispositivos']">Dispositivos IoT</a>
   </nav>

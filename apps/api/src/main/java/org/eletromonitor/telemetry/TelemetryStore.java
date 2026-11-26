@@ -147,7 +147,7 @@ class TelemetryStore {
         PresenceRow observed = row.get();
         String state = switch (device.credentialState()) {
             case "ACTIVE" -> observed.online() && observed.lastContactAt() != null
-                    && observed.lastContactAt().isAfter(OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(5)) ? "ONLINE" : "OFFLINE";
+                    && observed.lastContactAt().isAfter(OffsetDateTime.now(ZoneOffset.UTC).minus(DashboardPresence.OFFLINE_AFTER)) ? "ONLINE" : "OFFLINE";
             case "REVOKED" -> "OFFLINE";
             default -> "UNKNOWN";
         };

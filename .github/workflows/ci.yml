@@ -82,7 +82,7 @@ jobs:
           python3 infrastructure/mosquitto/generate_dev_tls.py
           python3 -m venv "$RUNNER_TEMP/mqtt-venv"
           "$RUNNER_TEMP/mqtt-venv/bin/pip" install -r simulator/requirements-dev.txt
-          "$RUNNER_TEMP/mqtt-venv/bin/python" -m ruff check simulator tests/integration/simulator_flow.py tests/integration/telemetry_flow.py tests/integration/energy_flow.py
+          "$RUNNER_TEMP/mqtt-venv/bin/python" -m ruff check simulator tests/integration/simulator_flow.py tests/integration/telemetry_flow.py tests/integration/energy_flow.py tests/integration/dashboard_fixture.py
           "$RUNNER_TEMP/mqtt-venv/bin/python" -m pytest -q simulator/tests
           "$RUNNER_TEMP/mqtt-venv/bin/python" tests/integration/mqtt_contract_checks.py
       - run: docker compose -f docker-compose.yml -f docker-compose.mail.yml -f docker-compose.mqtt.yml config --quiet
@@ -107,6 +107,7 @@ jobs:
           source .env
           set +a
           "$RUNNER_TEMP/mqtt-venv/bin/python" tests/integration/identity_flow.py --mqtt-dir .mqtt-local --ingest-mode demo
+          "$RUNNER_TEMP/mqtt-venv/bin/python" tests/integration/dashboard_fixture.py --output "$RUNNER_TEMP/dashboard-fixture.json"
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
@@ -117,11 +118,12 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm exec -- playwright install --with-deps --only-shell chromium
-      - name: Verificar instalações e dispositivos no navegador
+      - name: Verificar instalações, dispositivos e painel no navegador
         run: |
           set -a
           source .env
           set +a
+          export DASHBOARD_FIXTURE="$RUNNER_TEMP/dashboard-fixture.json"
           npm --prefix apps/web run test:e2e
       - if: failure()
         run: docker compose -f docker-compose.yml -f docker-compose.mail.yml -f docker-compose.mqtt.yml logs --no-color

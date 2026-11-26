@@ -4,6 +4,7 @@ COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY angular.json tsconfig.json ./
 COPY src ./src
+COPY public ./public
 ENV NG_BUILD_MAX_WORKERS=2
 RUN npm run build
 

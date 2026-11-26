@@ -22,6 +22,26 @@
   }
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+  --surface: #f5f8f6;
+  --text: #142820;
+  --muted: #465b50;
+  --accent: #116247;
+  --border: #bccdc4;
+  --failure: #a93030;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #101d17;
+  --text: #f1f8f4;
+  --muted: #bbccc2;
+  --accent: #7ee5ba;
+  --border: #52675b;
+  --failure: #ffb4b4;
+}
+
 body { margin: 0; }
 
 .site-header {
@@ -39,10 +59,21 @@ body { margin: 0; }
 a { color: var(--accent); text-underline-offset: .18em; }
 a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .brand { color: var(--text); text-decoration: none; }
+.brand, .dashboard-brand { display: inline-flex; align-items: center; gap: .65rem; }
+.brand-mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .45rem; background: #176d50; flex: none; }
+.brand-mark::before { content: ""; width: 1rem; height: 1.25rem; background: #ecfbf1; clip-path: polygon(60% 0%, 12% 60%, 43% 60%, 33% 100%, 87% 40%, 52% 40%); }
 .brand-accent { color: var(--accent); }
 .site-header nav { display: flex; flex-wrap: wrap; gap: .45rem 1.25rem; font-size: 1rem; }
 .site-header nav a { color: var(--muted); text-decoration: none; }
 .site-header nav a:hover, .site-header nav a.active { color: var(--accent); text-decoration: underline; }
+.preference-controls { display: flex; gap: .6rem; flex-wrap: wrap; }
+.preference-controls label { width: auto; font-size: .72rem; font-weight: 650; gap: .12rem; }
+.preference-controls select { padding: .3rem .45rem; font-size: .82rem; }
+.skip-link { position: absolute; left: 1rem; top: 1rem; z-index: 20; padding: .45rem .9rem; background: var(--surface); border: 1px solid var(--border); transform: translateY(calc(-100% - 2rem)); }
+.skip-link:focus { transform: none; }
+main:has(.landing), main:has(em-dashboard) { max-width: none; padding: 0; }
+em-root:has(em-dashboard) > .site-header { display: none; }
+main:focus { outline: none; }
 
 main {
   max-width: 52rem;

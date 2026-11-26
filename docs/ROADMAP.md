@@ -121,12 +121,16 @@ O resumo considera os medidores designados na configuração atual e apresenta a
 
 ### M08 — Dashboard
 
-**Estado** Planejada. **Dependências** M03, M06–M07. **Objetivo** Tornar os dados consultáveis e exportáveis na web.
+**Estado** Entregue com verificação local. **Dependências** M03, M06–M07. **Objetivo** Tornar os dados consultáveis e exportáveis na web.
 
 - Criar landing page, navegação autenticada, configurações de tema e idioma pt-BR/en-US, teclado, layout responsivo, carregamento, erro e ausência de dados.
 - Expor indicadores instantâneos e por período, custos, presença e origem de medição. Conectar economia, CO₂, alertas e progresso à medida que seus módulos estiverem disponíveis.
 - Entregar ECharts para séries de consumo e grandezas, desagregações por ambiente, equipamento e horário, comparação, mapa de calor, demanda e custos. Compartilhar filtros, unidades, fuso e exportação com a API.
 - Testar filtros e os dados exportados em cenário controlado, contraste, teclado e renderização sem dados.
+
+Em 2026-11-26, os três fluxos Playwright passaram. O teste do painel publicou leituras pelo Mosquitto, validou dez análises, comparou períodos, cadastrou tarifa e medidor de referência, conferiu CSV, alternou tema e idioma, percorreu o atalho de teclado e verificou uma falha HTTP com recuperação. O painel foi inspecionado em desktop e celular. As amostras de contraste verificadas ficaram acima de 6,4:1. ESLint, testes Node, Maven e Trivy passaram.
+
+O painel atualiza sob demanda nesta etapa. SSE, alertas, economia, emissões e metas seguem nos módulos do roteiro. A página inicial e o painel têm textos em pt-BR e en-US. [Guia do painel](dashboard.md) · [ADR 0008](adr/0008-dashboard-delivery.md)
 
 ### M09 — Real-Time Monitoring
 

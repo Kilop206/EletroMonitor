@@ -1,18 +1,20 @@
+<a class="skip-link" href="#main-content" (click)="skipToContent($event)">{{ preferences.locale() === 'pt-BR' ? 'Ir ao conteúdo' : 'Skip to content' }}</a>
 <header class="site-header">
-  <a class="brand" routerLink="/">Eletro<span class="brand-accent">Monitor</span></a>
-  <nav aria-label="Navegação principal">
+  <a class="brand" routerLink="/"><span class="brand-mark" aria-hidden="true"></span><span>Eletro<span class="brand-accent">Monitor</span></span></a>
+  <nav [attr.aria-label]="preferences.locale() === 'pt-BR' ? 'Navegação principal' : 'Main navigation'">
     @if (session.profile(); as profile) {
-      <a routerLink="/organizacoes" routerLinkActive="active">Organizações</a>
+      <a routerLink="/organizacoes" routerLinkActive="active">{{ preferences.locale() === 'pt-BR' ? 'Organizações' : 'Organizations' }}</a>
       @if (profile.superAdmin) {
-        <a routerLink="/administracao" routerLinkActive="active">Administração</a>
+        <a routerLink="/administracao" routerLinkActive="active">{{ preferences.locale() === 'pt-BR' ? 'Administração' : 'Administration' }}</a>
       }
-      <a routerLink="/perfil" routerLinkActive="active">Perfil</a>
+      <a routerLink="/perfil" routerLinkActive="active">{{ preferences.locale() === 'pt-BR' ? 'Perfil' : 'Profile' }}</a>
     } @else {
-      <a routerLink="/entrar" routerLinkActive="active">Entrar</a>
-      <a routerLink="/cadastro" routerLinkActive="active">Criar conta</a>
+      <a routerLink="/entrar" routerLinkActive="active">{{ preferences.locale() === 'pt-BR' ? 'Entrar' : 'Sign in' }}</a>
+      <a routerLink="/cadastro" routerLinkActive="active">{{ preferences.locale() === 'pt-BR' ? 'Criar conta' : 'Create account' }}</a>
     }
   </nav>
+  <em-preferences />
 </header>
-<main>
+<main id="main-content" tabindex="-1">
   <router-outlet />
 </main>

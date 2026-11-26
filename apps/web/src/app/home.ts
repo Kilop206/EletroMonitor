@@ -1,25 +1,17 @@
-import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ApiHealth, getApiHealth } from './api-health';
+import { Preferences } from './preferences';
+import { Session } from './session';
 
 @Component({
-  template: `
-    <h1>Monitoramento energético</h1>
-    <p class="description">Acompanhe o consumo de energia e identifique desperdícios nas suas instalações.</p>
-    <section aria-labelledby="health-heading" class="system-health">
-      <h2 id="health-heading">Disponibilidade do sistema</h2>
-      <p role="status" class="health-status" [attr.data-health]="health()">
-        @switch (health()) {
-          @case ('checking') { Verificando a conexão com a API… }
-          @case ('available') { API disponível }
-          @case ('unavailable') { API indisponível }
-        }
-      </p>
-      <button type="button" [disabled]="health() === 'checking'" (click)="refreshHealth()">Verificar novamente</button>
-    </section>
-  `,
+  imports: [RouterLink],
+  templateUrl: './home.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home implements OnInit {
+  protected readonly preferences = inject(Preferences);
+  protected readonly session = inject(Session);
   protected readonly health = signal<ApiHealth>('checking');
 
   ngOnInit(): void {

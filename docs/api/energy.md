@@ -43,3 +43,11 @@ Potência aparente em VA usa o valor do medidor ou tensão RMS × corrente RMS. 
 O cálculo ordena pelo horário do evento e usa a amostra recebida mais recentemente quando duas têm o mesmo horário. Os intervalos usam a diferença de um contador acumulado de importação monotônico, quando disponível nos dois extremos. Nos demais casos, a potência ativa é interpolada linearmente e apenas a parte positiva da curva conta como importação. Reinícios reportados e reduções no contador interrompem a série. Lacunas maiores que o limite, mudanças de instalação e extremos sem grandezas suficientes reduzem a cobertura.
 
 O motor corta os intervalos nas bordas da consulta, nos limites dos agrupamentos e nas mudanças de tarifa. A divisão de um intervalo medido pelo contador distribui o delta proporcionalmente ao tempo. A integração pela potência mantém a interpolação nesses cortes. Os cálculos usam decimal e arredondam energia e custo apenas na resposta, com até nove casas decimais. [Decisão sobre o cálculo](../adr/0007-energy-calculation.md) · [Telemetria e retenção](telemetry.md)
+
+## Consultar dados do painel
+
+`GET /api/organizations/{organizationId}/energy/dashboard` aceita `from` e `through` como datas `YYYY-MM-DD`, ambas inclusivas, no fuso da organização. Também aceita `grouping`, `installationId` ou `deviceId` e `compare=true`. O resumo `current` usa o instante da consulta quando a data final é hoje. O campo `previous` usa o período anterior equivalente quando solicitado. `comparisonLimited` sinaliza quando o volume ou a janela desse período impede a comparação.
+
+Os medidores retornam consumo e custo individuais em `result` e a última leitura com potência ativa em `latestActiveSample`. As estatísticas `electrical` dos medidores e dos agrupamentos incluem médias de tensão, corrente e potência ativa, pico observado e quantidade de amostras de potência, inclusive as estimadas. `places` identifica instalações e ambientes dos medidores. `presence` retorna quantidades online, offline e desconhecidas no instante da consulta, para o escopo solicitado.
+
+`GET /api/organizations/{organizationId}/energy/dashboard/scopes?search=…` pesquisa instalações ativas e dispositivos por nome ou contexto. Retorna até 80 opções e indica quando a busca pode ser refinada. As duas rotas exigem acesso à organização. [Guia do painel](../dashboard.md)
