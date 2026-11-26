@@ -2,7 +2,7 @@
 
 Plataforma open-source para monitoramento do consumo elétrico e identificação de desperdícios em escolas, residências, empresas e outras instalações.
 
-O repositório inclui a base Angular e Spring Boot, autenticação por e-mail e gestão de organizações e instalações. O [roadmap](docs/ROADMAP.md) acompanha os módulos e os critérios do MVP. A [auditoria inicial](docs/architecture/repository-audit.md) registra a situação do repositório antes das primeiras alterações.
+O repositório inclui a base Angular e Spring Boot, autenticação por e-mail, gestão de organizações e instalações e provisionamento de dispositivos MQTT. O [roadmap](docs/ROADMAP.md) acompanha os módulos e os critérios do MVP. A [auditoria inicial](docs/architecture/repository-audit.md) registra a situação do repositório antes das primeiras alterações.
 
 ## Iniciar com Docker Compose
 
@@ -30,6 +30,19 @@ Administradores gerenciam os vínculos na página da organização. O identifica
 ## Cadastrar instalações
 
 Abra **Instalações** na página de uma organização. Em **Nova unidade**, selecione a categoria apropriada, como **Escola**. Cadastre os níveis seguintes em **Nova instalação associada**. Administradores e gestores de energia podem informar capacidade, área, ocupação estimada, horários semanais e exceções por data. Use **Verificar funcionamento** para consultar a rotina de um instante no fuso da organização e **Carregar histórico** para ver as alterações daquele cadastro. [Referência da API de instalações](docs/api/installations.md)
+
+## Ativar MQTT e cadastrar dispositivos
+
+Para desenvolvimento local, gere um certificado de 30 dias para `broker`, `localhost` e `127.0.0.1`. O Python usa o executável `openssl` presente no `PATH`. A pilha usa o `.env` com as credenciais de PostgreSQL e assinatura JWT descritas acima.
+
+```bash
+python infrastructure/mosquitto/generate_dev_tls.py
+docker compose -p eletromonitor-mqtt-dev -f docker-compose.yml -f docker-compose.mail.yml -f docker-compose.mqtt.yml up --build --wait
+```
+
+Na página da organização, abra **Dispositivos IoT**, cadastre um ID, vincule uma instalação e selecione **Emitir credencial**. Configure a conexão no dispositivo com os dados retornados e a CA pública em `.mqtt-local/ca.crt`. A porta MQTT padrão é 8883 no loopback. Use `MQTT_PORT` para escolher outra porta e `MQTT_PUBLIC_HOST` para indicar o nome que o dispositivo deve usar. O nome informado deve constar no certificado apresentado pelo broker. [Protocolo MQTT e API de dispositivos](docs/api/mqtt.md)
+
+Para outro ambiente, `MQTT_TLS_DIR` aponta para um diretório protegido com `server.crt`, `server.key`, `ca.crt` e `admin-password`. Monte somente a CA pública e a credencial administrativa no contêiner da API. O arquivo administrativo precisa ser legível pelo UID `10001` no contêiner e conter uma senha aleatória forte. O volume `mqtt-data` preserva o estado de autenticação e os dados persistentes do broker. Em uma instalação existente, trocar o conteúdo do arquivo inicial exige atualizar a credencial administrativa no broker pelo procedimento do Mosquitto antes de reiniciar a API. [Decisão de segurança](docs/adr/0005-mqtt-device-access.md)
 
 ## Desenvolvimento fora dos contêineres
 
@@ -67,7 +80,9 @@ O [workflow de CI](.github/workflows/ci.yml) também verifica dependências e so
 
 Com uma pilha descartável e o Mailpit local, execute `python tests/integration/identity_flow.py`. Os parâmetros `--origin` e `--mailpit` aceitam portas de teste diferentes. O cenário usa endereços `.test` e cria contas e instalações nessa pilha.
 
-Para os testes de navegador, use o ambiente descartável com `AUTH_BOOTSTRAP_EMAIL` e `AUTH_BOOTSTRAP_PASSWORD` configurados. Exporte as mesmas variáveis no processo de testes. A partir de `apps/web`, execute `npm exec -- playwright install chromium` e `npm run test:e2e`. `APP_ORIGIN` escolhe outra porta ou origem de teste, e `PLAYWRIGHT_CHANNEL=chrome` usa uma instalação local do Google Chrome. O workflow do GitHub também roda esse cenário.
+Para os testes de navegador, use a pilha MQTT descartável com `AUTH_BOOTSTRAP_EMAIL` e `AUTH_BOOTSTRAP_PASSWORD` configurados. Exporte as mesmas variáveis no processo de testes. A partir de `apps/web`, execute `npm exec -- playwright install chromium` e `npm run test:e2e`. `APP_ORIGIN` escolhe outra porta ou origem de teste, e `PLAYWRIGHT_CHANNEL=chrome` usa uma instalação local do Google Chrome. O workflow do GitHub também roda esses cenários.
+
+Para verificar os contratos e as permissões do broker, instale `tests/integration/requirements-mqtt.txt` em um ambiente virtual Python, rode `python tests/integration/mqtt_contract_checks.py` e acrescente `--mqtt-dir .mqtt-local` ao `identity_flow.py`. Se necessário, ajuste `--mqtt-port` à porta publicada. A integração usa TLS, credenciais descartáveis e mensagens marcadas como simuladas.
 
 ## Documentação
 

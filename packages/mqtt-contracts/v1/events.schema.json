@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:eletromonitor:mqtt:v1:events",
+  "$ref": "urn:eletromonitor:mqtt:v1:envelope",
+  "required": ["event", "simulated"],
+  "properties": {
+    "event": { "enum": ["BOOT", "SENSOR_FAULT", "SENSOR_RECOVERED", "CONFIG_APPLIED", "BUFFER_OVERFLOW"] },
+    "sensor": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[A-Za-z0-9_-]+$" },
+    "code": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[A-Z0-9_-]+$" },
+    "simulated": { "type": "boolean" }
+  },
+  "unevaluatedProperties": false
+}

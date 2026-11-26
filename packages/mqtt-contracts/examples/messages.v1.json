@@ -1,0 +1,53 @@
+{
+  "telemetry": {
+    "schemaVersion": 1,
+    "messageId": "0192f132-72b8-7000-8000-000000000001",
+    "deviceId": "ESP32-001",
+    "timestamp": "2026-11-26T12:00:00Z",
+    "voltage": 220.4,
+    "current": 2.35,
+    "activePower": 495.2,
+    "apparentPower": 517.94,
+    "powerFactor": 0.956,
+    "energyTotalKwh": 125.72,
+    "measurementMode": "MEASURED",
+    "simulated": true
+  },
+  "status": {
+    "schemaVersion": 1,
+    "messageId": "0192f132-72b8-7000-8000-000000000002",
+    "deviceId": "ESP32-001",
+    "timestamp": "2026-11-26T12:00:00Z",
+    "state": "ONLINE",
+    "reason": "CONNECTED",
+    "simulated": true
+  },
+  "events": {
+    "schemaVersion": 1,
+    "messageId": "0192f132-72b8-7000-8000-000000000003",
+    "deviceId": "ESP32-001",
+    "timestamp": "2026-11-26T12:00:00Z",
+    "event": "SENSOR_FAULT",
+    "sensor": "pzem",
+    "code": "TIMEOUT",
+    "simulated": true
+  },
+  "config": {
+    "schemaVersion": 1,
+    "messageId": "0192f132-72b8-7000-8000-000000000004",
+    "deviceId": "ESP32-001",
+    "timestamp": "2026-11-26T12:00:00Z",
+    "configurationVersion": 1,
+    "samplingIntervalSeconds": 5,
+    "heartbeatIntervalSeconds": 30
+  },
+  "heartbeat": {
+    "schemaVersion": 1,
+    "messageId": "0192f132-72b8-7000-8000-000000000005",
+    "deviceId": "ESP32-001",
+    "timestamp": "2026-11-26T12:00:00Z",
+    "uptimeSeconds": 300,
+    "wifiRssi": -63,
+    "simulated": true
+  }
+}

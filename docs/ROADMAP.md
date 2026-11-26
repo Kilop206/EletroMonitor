@@ -71,11 +71,15 @@ Gitleaks e o gate de severidade alta/crítica do Trivy passaram. O npm manteve 1
 
 ### M04 — MQTT Infrastructure
 
-**Estado** Planejada. **Dependências** M02–M03. **Objetivo** Provisionar dispositivos e conectar o broker com segurança.
+**Estado** Entregue com verificação local. **Dependências** M02–M03. **Objetivo** Provisionar dispositivos e conectar o broker com segurança.
 
 - Versionar esquemas JSON e fixtures para `telemetry`, `status`, `events`, `config` e `heartbeat`, validando envelope, campos opcionais e unidades.
 - Configurar Mosquitto com TLS, credenciais por dispositivo, ACL por organização, tópicos e sentido, QoS 1 para telemetria e LWT para presença. Documentar publicação e retenção por tópico.
 - Implementar cadastro e gestão de dispositivos, associação com a instalação, rotação e revogação. Testar TLS, permissões de publicação/assinatura e rejeição de identidade cruzada.
+
+Em 2026-11-26, a pilha Compose iniciou do zero e os testes de integração confirmaram TLS, rejeição de clientes anônimos e identidades incorretas, isolamento por tópico, QoS 1, LWT, estado da conexão, rotação e revogação. Também foi testada a retomada da emissão de credenciais após parar e religar o broker. Os testes dos contratos e os dois fluxos Playwright passaram. Trivy não encontrou vulnerabilidades altas ou críticas nos manifests verificados.
+
+Decisões em [ADR 0005](adr/0005-mqtt-device-access.md), detalhes em [Protocolo MQTT](api/mqtt.md) e execução em [Ativar MQTT e cadastrar dispositivos](../README.md#ativar-mqtt-e-cadastrar-dispositivos).
 
 ### M05 — Device Simulator
 

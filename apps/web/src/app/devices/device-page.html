@@ -1,0 +1,96 @@
+<nav class="location-nav" aria-label="Navegação dos dispositivos">
+  <a [routerLink]="organizationLink()">Organização</a>
+  @if (device()) { <a [routerLink]="rootLink()">Dispositivos IoT</a> }
+</nav>
+@if (loading()) {
+  <p role="status">Consultando dispositivos…</p>
+} @else if (settings(); as config) {
+  @if (device(); as current) {
+    <h1>{{ current.name }}</h1>
+    <dl class="profile">
+      <dt>ID MQTT</dt><dd><code>{{ current.deviceId }}</code></dd>
+      <dt>Instalação</dt>
+      <dd>
+        @if (current.installationId; as id) { <a [routerLink]="installationLink(id)">{{ current.installationName }}</a> }
+        @else { Sem vínculo }
+      </dd>
+      <dt>Credencial</dt><dd>{{ credentialLabels[current.credentialState] }}</dd>
+      @if (current.credentialChangedAt) {
+        <dt>Última alteração da credencial</dt><dd>{{ current.credentialChangedAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+      }
+    </dl>
+    @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+    @if (feedback()) { <p role="status" class="success">{{ feedback() }}</p> }
+    @if (config.canManage) {
+      @if (editing()) {
+        <em-device-form [api]="api()" [existing]="current" [busy]="busy()" (save)="save($event)" (cancel)="editing.set(false)" />
+      } @else {
+        <button type="button" [disabled]="busy()" (click)="editing.set(true)">Editar dispositivo</button>
+      }
+    }
+    <section class="section" aria-labelledby="connection-heading">
+      <h2 id="connection-heading">Conexão MQTT</h2>
+      @if (config.brokerEnabled) {
+        @if (connection(); as result) {
+          <p role="status">{{ connectionLabels[result.state] }} · {{ result.checkedAt | date:'dd/MM/yyyy HH:mm:ss' }}</p>
+        } @else { <p class="description">A conexão é consultada diretamente no broker.</p> }
+        <div class="actions">
+          <button type="button" [disabled]="busy()" (click)="checkConnection()">Consultar conexão</button>
+          @if (config.canManage) {
+            <button type="button" class="primary" [disabled]="busy()" (click)="issue()">
+              {{ current.credentialState === 'ACTIVE' ? 'Rotacionar credencial' : 'Emitir credencial' }}
+            </button>
+            @if (current.credentialState === 'ACTIVE' || current.credentialState === 'RECONCILIATION_REQUIRED') {
+              <button type="button" class="danger" [disabled]="busy()" (click)="revoke()">Revogar credencial</button>
+            }
+          }
+        </div>
+        @if (current.credentialState === 'RECONCILIATION_REQUIRED') {
+          <p>O broker ainda precisa confirmar a credencial. Emita uma nova ou repita a revogação.</p>
+        }
+      } @else { <p>O broker MQTT está desabilitado neste ambiente.</p> }
+    </section>
+    @if (credentials(); as secret) {
+      <section class="section" aria-labelledby="provisioning-heading">
+        <h2 id="provisioning-heading">Credencial emitida</h2>
+        <p>Guarde a senha no dispositivo. Ela é exibida apenas nesta resposta.</p>
+        <dl class="profile">
+          <dt>Servidor TLS</dt><dd><code>{{ secret.host }}:{{ secret.port }}</code></dd>
+          <dt>Usuário</dt><dd><code>{{ secret.username }}</code></dd>
+          <dt>ID do cliente</dt><dd><code>{{ secret.clientId }}</code></dd>
+          <dt>Senha MQTT</dt><dd><code>{{ secret.password }}</code></dd>
+          <dt>Prefixo de tópicos</dt><dd><code>{{ secret.topicPrefix }}</code></dd>
+        </dl>
+        <button type="button" (click)="credentials.set(null)">Ocultar credencial</button>
+      </section>
+    }
+  } @else {
+    <h1>Dispositivos IoT</h1>
+    @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+    <ul class="records">
+      @for (item of devices(); track item.id) {
+        <li>
+          <a [routerLink]="[...rootLink(), item.id]">{{ item.name }}</a>
+          <span class="description">{{ item.deviceId }} · {{ credentialLabels[item.credentialState] }} @if (item.installationName) { · {{ item.installationName }} }</span>
+        </li>
+      } @empty { <li class="description">Nenhum dispositivo nesta página.</li> }
+    </ul>
+    @if (offset() || devices().length === pageSize) {
+      <div class="actions" aria-label="Paginação dos dispositivos">
+        <button type="button" [disabled]="busy() || !offset()" (click)="load(offset() - pageSize)">Anterior</button>
+        <button type="button" [disabled]="busy() || devices().length < pageSize" (click)="load(offset() + pageSize)">Próxima</button>
+      </div>
+    }
+    @if (config.canManage) {
+      @if (editing()) {
+        <em-device-form [api]="api()" [busy]="busy()" (save)="save($event)" (cancel)="editing.set(false)" />
+      } @else {
+        <button type="button" class="primary" [disabled]="busy()" (click)="editing.set(true)">Novo dispositivo</button>
+      }
+    }
+  }
+} @else {
+  <h1>Dispositivos IoT</h1>
+  <p role="alert" class="error">{{ error() }}</p>
+  <button type="button" (click)="load()">Tentar novamente</button>
+}

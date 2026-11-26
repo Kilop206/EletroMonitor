@@ -13,6 +13,7 @@ const authenticated: CanActivateFn = async () => {
 const authPage = () => import('./identity/auth-page').then((module) => module.AuthPage);
 const organizationList = () => import('./organizations/organization-list').then((module) => module.OrganizationList);
 const installationPage = () => import('./installations/installation-page').then((module) => module.InstallationPage);
+const devicePage = () => import('./devices/device-page').then((module) => module.DevicePage);
 
 const platformAdmin: CanActivateFn = async () => {
   const session = inject(Session);
@@ -34,6 +35,8 @@ export const routes: Routes = [
   { path: 'administracao', canActivate: [platformAdmin], title: 'Administração | EletroMonitor', loadComponent: organizationList, data: { admin: true } },
   { path: 'organizacoes/:id/instalacoes/:nodeId', canActivate: [authenticated], title: 'Instalação | EletroMonitor', loadComponent: installationPage },
   { path: 'organizacoes/:id/instalacoes', canActivate: [authenticated], title: 'Instalações | EletroMonitor', loadComponent: installationPage },
+  { path: 'organizacoes/:id/dispositivos/:deviceId', canActivate: [authenticated], title: 'Dispositivo IoT | EletroMonitor', loadComponent: devicePage },
+  { path: 'organizacoes/:id/dispositivos', canActivate: [authenticated], title: 'Dispositivos IoT | EletroMonitor', loadComponent: devicePage },
   { path: 'organizacoes/:id', canActivate: [authenticated], title: 'Organização | EletroMonitor', loadComponent: () => import('./organizations/organization-page').then((module) => module.OrganizationPage) },
   { path: '**', redirectTo: '' },
 ];

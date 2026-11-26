@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:eletromonitor:mqtt:v1:config",
+  "$ref": "urn:eletromonitor:mqtt:v1:envelope",
+  "required": ["configurationVersion", "samplingIntervalSeconds"],
+  "properties": {
+    "configurationVersion": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+    "samplingIntervalSeconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
+    "heartbeatIntervalSeconds": { "type": "integer", "minimum": 5, "maximum": 3600 }
+  },
+  "unevaluatedProperties": false
+}

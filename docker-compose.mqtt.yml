@@ -1,0 +1,57 @@
+services:
+  broker:
+    build: ./infrastructure/mosquitto
+    ports:
+      - '${MQTT_BIND_ADDRESS:-127.0.0.1}:${MQTT_PORT:-8883}:8883'
+    volumes:
+      - mqtt-data:/mosquitto/data
+      - type: bind
+        source: ${MQTT_TLS_DIR:-./.mqtt-local}/server.crt
+        target: /run/mqtt/server.crt
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MQTT_TLS_DIR:-./.mqtt-local}/server.key
+        target: /run/mqtt/server.key
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MQTT_TLS_DIR:-./.mqtt-local}/admin-password
+        target: /run/mqtt/admin-password
+        read_only: true
+        bind: { create_host_path: false }
+    tmpfs:
+      - /mosquitto/runtime:mode=0700
+    healthcheck:
+      test: [CMD, nc, -z, 127.0.0.1, '8883']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 128m
+    cpus: 0.5
+
+  api:
+    depends_on:
+      broker:
+        condition: service_healthy
+    environment:
+      MQTT_ENABLED: 'true'
+      MQTT_BROKER_URI: ${MQTT_BROKER_URI:-ssl://broker:8883}
+      MQTT_PUBLIC_HOST: ${MQTT_PUBLIC_HOST:-127.0.0.1}
+      MQTT_PUBLIC_PORT: ${MQTT_PORT:-8883}
+      MQTT_CA_FILE: /run/mqtt/ca.crt
+      MQTT_ADMIN_PASSWORD_FILE: /run/mqtt/admin-password
+    volumes:
+      - type: bind
+        source: ${MQTT_TLS_DIR:-./.mqtt-local}/ca.crt
+        target: /run/mqtt/ca.crt
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MQTT_TLS_DIR:-./.mqtt-local}/admin-password
+        target: /run/mqtt/admin-password
+        read_only: true
+        bind: { create_host_path: false }
+
+volumes:
+  mqtt-data:

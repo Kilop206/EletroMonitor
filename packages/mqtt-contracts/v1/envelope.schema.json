@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:eletromonitor:mqtt:v1:envelope",
+  "type": "object",
+  "required": ["schemaVersion", "messageId", "deviceId", "timestamp"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "messageId": { "type": "string", "format": "uuid" },
+    "deviceId": { "type": "string", "pattern": "^[A-Z0-9][A-Z0-9_-]{0,47}$" },
+    "timestamp": { "type": "string", "format": "date-time" }
+  }
+}

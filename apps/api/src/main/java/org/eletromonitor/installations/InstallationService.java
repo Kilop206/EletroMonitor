@@ -99,6 +99,9 @@ class InstallationService {
         if (archive && nodes.hasActiveChildren(org, id)) {
             throw conflict("Arquive primeiro os itens associados");
         }
+        if (archive && nodes.hasDevices(org, id)) {
+            throw conflict("Desvincule primeiro os dispositivos associados");
+        }
         if (!archive && node.parentId() != null && find(org, node.parentId()).node().archivedAt() != null) {
             throw conflict("Restaure primeiro o nível superior");
         }

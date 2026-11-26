@@ -92,6 +92,11 @@ class InstallationRepository {
             .params(organization, id).query(Boolean.class).single();
     }
 
+    boolean hasDevices(UUID organization, UUID id) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM iot_devices WHERE organization_id = ? AND installation_id = ?)")
+            .params(organization, id).query(Boolean.class).single();
+    }
+
     void setArchived(UUID organization, UUID id, boolean archive) {
         jdbc.sql("""
                 UPDATE installation_nodes SET archived_at = CASE WHEN ? THEN now() END, version = version + 1

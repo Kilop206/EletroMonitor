@@ -41,6 +41,13 @@ eletromonitor:
     bootstrap-email: ${AUTH_BOOTSTRAP_EMAIL:}
     bootstrap-password: ${AUTH_BOOTSTRAP_PASSWORD:}
     trusted-proxy: ${AUTH_TRUSTED_PROXY:false}
+  mqtt:
+    enabled: ${MQTT_ENABLED:false}
+    broker-uri: ${MQTT_BROKER_URI:ssl://broker:8883}
+    public-host: ${MQTT_PUBLIC_HOST:127.0.0.1}
+    public-port: ${MQTT_PUBLIC_PORT:8883}
+    ca-file: ${MQTT_CA_FILE:/run/mqtt/ca.crt}
+    admin-password-file: ${MQTT_ADMIN_PASSWORD_FILE:/run/mqtt/admin-password}
 
 management:
   health:

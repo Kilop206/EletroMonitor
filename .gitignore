@@ -11,6 +11,8 @@ target/
 __pycache__/
 .pytest_cache/
 .pio/
+.mqtt-local/
+.mqtt-test/
 test-results/
 playwright-report/
 *.log

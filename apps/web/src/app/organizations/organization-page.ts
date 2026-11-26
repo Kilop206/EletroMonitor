@@ -89,8 +89,19 @@ export class OrganizationPage implements OnInit {
       case 'INSTALLATION_SCHEDULE_UPDATED': return 'Horário de instalação alterado';
       case 'INSTALLATION_ARCHIVED': return 'Instalação arquivada';
       case 'INSTALLATION_RESTORED': return 'Instalação restaurada';
+      case 'DEVICE_CREATED': return 'Dispositivo IoT cadastrado';
+      case 'DEVICE_UPDATED': return 'Dispositivo IoT atualizado';
+      case 'DEVICE_CREDENTIAL_CHANGE_STARTED': return 'Alteração de credencial MQTT iniciada';
+      case 'DEVICE_CREDENTIAL_ISSUED': return 'Credencial MQTT emitida';
+      case 'DEVICE_CREDENTIAL_REVOKED': return 'Credencial MQTT revogada';
       default: return action.startsWith('MEMBER_ROLE_') ? `Papel atribuído: ${roleLabel(action.slice(12))}` : action;
     }
+  }
+
+  protected targetLabel(action: string): string {
+    if (action.startsWith('DEVICE_')) return 'Dispositivo afetado';
+    if (action.startsWith('INSTALLATION_')) return 'Instalação afetada';
+    return 'Conta afetada';
   }
 
   private async afterMembershipChange(): Promise<void> {

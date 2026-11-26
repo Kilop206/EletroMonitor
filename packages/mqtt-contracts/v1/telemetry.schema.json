@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:eletromonitor:mqtt:v1:telemetry",
+  "$ref": "urn:eletromonitor:mqtt:v1:envelope",
+  "required": ["measurementMode", "simulated"],
+  "properties": {
+    "measurementMode": { "enum": ["MEASURED", "ESTIMATED"] },
+    "simulated": { "type": "boolean" },
+    "voltage": { "type": "number", "minimum": 0, "description": "V RMS" },
+    "current": { "type": "number", "minimum": 0, "description": "A RMS" },
+    "activePower": { "type": "number", "description": "W; positive for import" },
+    "apparentPower": { "type": "number", "minimum": 0, "description": "VA" },
+    "reactivePower": { "type": "number", "description": "var" },
+    "powerFactor": { "type": "number", "minimum": -1, "maximum": 1 },
+    "frequency": { "type": "number", "minimum": 0, "description": "Hz" },
+    "energyTotalKwh": { "type": "number", "minimum": 0, "description": "Cumulative import kWh" },
+    "temperature": { "type": "number", "minimum": -273.15, "description": "Degrees Celsius" },
+    "humidity": { "type": "number", "minimum": 0, "maximum": 100, "description": "Relative humidity %" },
+    "motionDetected": { "type": "boolean", "description": "Movement observed by the sensor" },
+    "wifiRssi": { "type": "integer", "minimum": -127, "maximum": 0, "description": "dBm" },
+    "assumptions": {
+      "type": "object",
+      "required": ["nominalVoltage", "assumedPowerFactor"],
+      "properties": {
+        "nominalVoltage": { "type": "number", "exclusiveMinimum": 0, "description": "V RMS" },
+        "assumedPowerFactor": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "anyOf": [
+    { "required": ["voltage"] }, { "required": ["current"] }, { "required": ["activePower"] },
+    { "required": ["apparentPower"] }, { "required": ["reactivePower"] }, { "required": ["powerFactor"] },
+    { "required": ["frequency"] }, { "required": ["energyTotalKwh"] }, { "required": ["temperature"] },
+    { "required": ["humidity"] }, { "required": ["motionDetected"] }, { "required": ["wifiRssi"] }
+  ],
+  "if": { "properties": { "measurementMode": { "const": "ESTIMATED" } } },
+  "then": { "required": ["assumptions"] },
+  "else": { "not": { "required": ["assumptions"] } },
+  "unevaluatedProperties": false
+}

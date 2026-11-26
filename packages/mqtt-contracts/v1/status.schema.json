@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:eletromonitor:mqtt:v1:status",
+  "$ref": "urn:eletromonitor:mqtt:v1:envelope",
+  "required": ["state", "reason", "simulated"],
+  "properties": {
+    "state": { "enum": ["ONLINE", "OFFLINE"] },
+    "reason": { "enum": ["CONNECTED", "CONNECTION_LOST", "SHUTDOWN"] },
+    "simulated": { "type": "boolean" }
+  },
+  "if": { "properties": { "state": { "const": "ONLINE" } } },
+  "then": { "properties": { "reason": { "const": "CONNECTED" } } },
+  "else": { "properties": { "reason": { "enum": ["CONNECTION_LOST", "SHUTDOWN"] } } },
+  "unevaluatedProperties": false
+}

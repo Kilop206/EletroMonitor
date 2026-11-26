@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:eletromonitor:mqtt:v1:heartbeat",
+  "$ref": "urn:eletromonitor:mqtt:v1:envelope",
+  "required": ["uptimeSeconds", "simulated"],
+  "properties": {
+    "uptimeSeconds": { "type": "integer", "minimum": 0 },
+    "wifiRssi": { "type": "integer", "minimum": -127, "maximum": 0, "description": "dBm" },
+    "simulated": { "type": "boolean" }
+  },
+  "unevaluatedProperties": false
+}

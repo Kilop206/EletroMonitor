@@ -4,6 +4,7 @@ import argparse
 import http.cookiejar
 import json
 import os
+from pathlib import Path
 import re
 import secrets
 import time
@@ -79,7 +80,7 @@ def register(browser, mailbox, email, display_name, password):
     return browser.login(email.upper(), password)
 
 
-def run(origin, mail_origin):
+def run(origin, mail_origin, mqtt_directory=None, mqtt_port=8883):
     anonymous = Browser(origin)
     alice = Browser(origin)
     beatriz = Browser(origin)
@@ -130,6 +131,9 @@ def run(origin, mail_origin):
     actions = {entry["action"] for entry in alice.organization("GET", path + "/activity", 200)}
     assert actions == {"ORGANIZATION_CREATED", "ORGANIZATION_UPDATED", "MEMBER_ROLE_TEACHER", "MEMBER_REMOVED"}
     installation_checks.run(alice, beatriz, path, second["id"], settings)
+    if mqtt_directory is not None:
+        import mqtt_flow
+        mqtt_flow.run(alice, beatriz, path, second["id"], settings, mqtt_directory, mqtt_port)
 
     bootstrap_password = os.environ.get("AUTH_BOOTSTRAP_PASSWORD")
     if bootstrap_password:
@@ -162,5 +166,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--origin", default="http://127.0.0.1:8080")
     parser.add_argument("--mailpit", default="http://127.0.0.1:8025")
+    parser.add_argument("--mqtt-dir", type=Path)
+    parser.add_argument("--mqtt-port", type=int, default=8883)
     options = parser.parse_args()
-    run(options.origin, options.mailpit)
+    run(options.origin, options.mailpit, options.mqtt_dir, options.mqtt_port)
