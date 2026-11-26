@@ -82,7 +82,7 @@ jobs:
           python3 infrastructure/mosquitto/generate_dev_tls.py
           python3 -m venv "$RUNNER_TEMP/mqtt-venv"
           "$RUNNER_TEMP/mqtt-venv/bin/pip" install -r simulator/requirements-dev.txt
-          "$RUNNER_TEMP/mqtt-venv/bin/python" -m ruff check simulator tests/integration/simulator_flow.py tests/integration/telemetry_flow.py
+          "$RUNNER_TEMP/mqtt-venv/bin/python" -m ruff check simulator tests/integration/simulator_flow.py tests/integration/telemetry_flow.py tests/integration/energy_flow.py
           "$RUNNER_TEMP/mqtt-venv/bin/python" -m pytest -q simulator/tests
           "$RUNNER_TEMP/mqtt-venv/bin/python" tests/integration/mqtt_contract_checks.py
       - run: docker compose -f docker-compose.yml -f docker-compose.mail.yml -f docker-compose.mqtt.yml config --quiet
@@ -92,7 +92,7 @@ jobs:
           set -o pipefail
           curl --fail --silent --show-error http://127.0.0.1:8080/ | grep -F '<title>EletroMonitor</title>'
           curl --fail --silent --show-error http://127.0.0.1:8080/api/health | jq -e '(.status == "UP") and (keys == ["status"])'
-      - name: Verificar identidade, hierarquia, MQTT e recuperação da ingestão de produção
+      - name: Verificar identidade, hierarquia, MQTT, recuperação e cálculos de produção
         run: |
           set -a
           source .env
@@ -100,7 +100,7 @@ jobs:
           database="$(docker compose ps -q database)"
           test -n "$database"
           "$RUNNER_TEMP/mqtt-venv/bin/python" tests/integration/identity_flow.py --mqtt-dir .mqtt-local --fault-container "$database"
-      - name: Verificar ingestão isolada de dados simulados
+      - name: Verificar ingestão e cálculos isolados de dados simulados
         run: |
           MQTT_INGEST_MODE=DEMO docker compose -f docker-compose.yml -f docker-compose.mail.yml -f docker-compose.mqtt.yml up --no-deps --force-recreate --wait --wait-timeout 90 api
           set -a

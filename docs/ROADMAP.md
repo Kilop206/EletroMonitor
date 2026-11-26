@@ -108,12 +108,16 @@ A ingestão tem uma sessão por broker e usa PostgreSQL como fonte do histórico
 
 ### M07 — Energy Calculation Engine
 
-**Estado** Planejada. **Dependências** M03, M06. **Objetivo** Calcular grandezas, energia e custo variável rastreáveis.
+**Estado** Entregue com verificação local. **Dependências** M03, M06. **Objetivo** Calcular grandezas, energia e custo variável rastreáveis.
 
 - Derivar potência aparente em VA, ativa em W apenas com base física suficiente e reativa em var conforme semântica do sensor. Preservar valores medidos, ausências, hipóteses e origem.
 - Calcular kWh por diferença de contador válido ou integração de potência ativa por intervalo, com limites de lacuna, reinício, ordenação, deduplicação e métricas de cobertura.
 - Selecionar medidores de referência para não somar cargas sobrepostas. Agregar por fuso e período e aplicar tarifa kWh versionada em decimal. Custo variável aparece com sua base de cálculo.
 - Testar janelas incompletas, mudança de tarifa, contador reiniciado, intervalo irregular, corrente isolada e total de equipamentos sob um circuito medido.
+
+Em 2026-11-26, a integração MQTT e PostgreSQL confirmou 0,24 kWh a partir do contador e R$ 0,246 com duas tarifas vigentes no mesmo período. A consulta agregada selecionou o medidor do circuito e a consulta individual preservou a estimativa do equipamento com suas hipóteses. Os testes unitários cobriram lacunas, reinícios, exportação, mudança de instalação e transições de fuso. Testes passaram em produção e demonstração, e a migração V4 para V5 preservou o histórico anterior.
+
+O resumo considera os medidores designados na configuração atual e apresenta a cobertura observada. A M13 amplia o modelo tarifário e a M18 prevê agregações persistidas. [API de energia](api/energy.md) · [ADR 0007](adr/0007-energy-calculation.md)
 
 ### M08 — Dashboard
 

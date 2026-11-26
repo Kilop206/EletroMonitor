@@ -15,6 +15,7 @@ from paho.mqtt import client as mqtt
 from mqtt_contract_checks import FIXTURES, encode, validate
 import simulator_flow
 import telemetry_flow
+import energy_flow
 
 CONTROL = "$CONTROL/dynamic-security/v1"
 
@@ -197,6 +198,8 @@ def run(owner, other, organization, other_id, organization_settings, directory, 
     telemetry_flow.run(owner, other, organization, second_path, unit["id"],
                        lambda credential, **kwargs: device_client(port, ca, credential, **kwargs),
                        ingest_mode == "demo", fault_container)
+    energy_flow.run(owner, other, organization, second_path, other_id, unit["id"],
+                    lambda credential: device_client(port, ca, credential), ingest_mode == "demo")
     owner.organization("PUT", first_path, 200, {"version": revoked["version"], "name": first["name"], "installationId": None})
     second_device_path = second_path + "/" + second["id"]
     other.organization("PUT", second_device_path, 200, {"version": b["device"]["version"], "name": second["name"], "installationId": None})

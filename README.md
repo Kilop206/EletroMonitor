@@ -46,6 +46,8 @@ Para outro ambiente, `MQTT_TLS_DIR` aponta para um diretório protegido com `ser
 
 A sobreposição MQTT habilita a ingestão e o histórico no PostgreSQL. A configuração padrão aceita medições com `simulated: false`. A API permite filtrar e paginar leituras, consultar mensagens de estado e acompanhar a última presença observada. [API de histórico e presença](docs/api/telemetry.md)
 
+O módulo de energia calcula consumo em kWh e custo variável por período, dispositivo ou instalação. Cadastre tarifas por vigência e designe medidores de referência para consultar totais por organização sem somar cargas sobrepostas. As respostas incluem cobertura, origem das medições e tarifas aplicadas. [API de energia e custo](docs/api/energy.md)
+
 ## Simular dispositivos em demonstração
 
 O simulador inclui cenários de escola, laboratório e indústria, com horários, consumo em standby, falhas e mensagens marcadas como simuladas. Para gerar exemplos locais, execute `python -m simulator --scenario school --devices 2 --steps 8 --dry-run` após instalar as dependências. A publicação MQTT usa a pilha e as credenciais do ambiente de demonstração. [Instalação e uso do simulador](docs/simulator.md)

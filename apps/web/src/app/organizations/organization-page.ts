@@ -90,6 +90,9 @@ export class OrganizationPage implements OnInit {
       case 'INSTALLATION_ARCHIVED': return 'Instalação arquivada';
       case 'INSTALLATION_RESTORED': return 'Instalação restaurada';
       case 'DEVICE_CREATED': return 'Dispositivo IoT cadastrado';
+      case 'ENERGY_TARIFF_CREATED': return 'Tarifa de energia cadastrada';
+      case 'ENERGY_REFERENCE_SET': return 'Medidor de referência definido';
+      case 'ENERGY_REFERENCE_REMOVED': return 'Medidor de referência removido';
       case 'DEVICE_UPDATED': return 'Dispositivo IoT atualizado';
       case 'DEVICE_CREDENTIAL_CHANGE_STARTED': return 'Alteração de credencial MQTT iniciada';
       case 'DEVICE_CREDENTIAL_ISSUED': return 'Credencial MQTT emitida';
