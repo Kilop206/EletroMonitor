@@ -10,6 +10,8 @@ import time
 import urllib.error
 import urllib.request
 
+import installation_checks
+
 
 SESSION_HEADER = {"X-EletroMonitor-Session": "1"}
 
@@ -127,6 +129,7 @@ def run(origin, mail_origin):
     beatriz.organization("GET", path, 404)
     actions = {entry["action"] for entry in alice.organization("GET", path + "/activity", 200)}
     assert actions == {"ORGANIZATION_CREATED", "ORGANIZATION_UPDATED", "MEMBER_ROLE_TEACHER", "MEMBER_REMOVED"}
+    installation_checks.run(alice, beatriz, path, second["id"], settings)
 
     bootstrap_password = os.environ.get("AUTH_BOOTSTRAP_PASSWORD")
     if bootstrap_password:

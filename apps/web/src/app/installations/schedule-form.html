@@ -1,0 +1,41 @@
+<form class="schedule-form" (submit)="submit($event)">
+  <fieldset>
+    <legend>Horários semanais</legend>
+    <p class="description">Um fechamento anterior à abertura indica o dia seguinte. Use 00:00–00:00 para o dia inteiro.</p>
+    @for (row of weekly(); track $index; let index = $index) {
+      <div class="schedule-row">
+        <label>Dia da semana
+          <select #day (change)="updateWindow(index, { day: day.value })">
+            @for (option of dayOptions; track option[0]) {
+              <option [value]="option[0]" [selected]="row.day === option[0]">{{ option[1] }}</option>
+            }
+          </select>
+        </label>
+        <label>Abertura <input type="time" [value]="row.opensAt" #weeklyOpen (input)="updateWindow(index, { opensAt: weeklyOpen.value })" required></label>
+        <label>Fechamento <input type="time" [value]="row.closesAt" #weeklyClose (input)="updateWindow(index, { closesAt: weeklyClose.value })" required></label>
+        <button type="button" [disabled]="busy()" (click)="removeWindow(index)" [attr.aria-label]="'Remover horário semanal ' + (index + 1)">Remover</button>
+      </div>
+    } @empty { <p class="description">Sem funcionamento recorrente neste horário próprio.</p> }
+    <button type="button" [disabled]="busy() || weekly().length >= 64" (click)="addWindow()">Adicionar horário semanal</button>
+  </fieldset>
+  <fieldset>
+    <legend>Exceções por data</legend>
+    @for (row of exceptions(); track $index; let index = $index) {
+      <div class="schedule-row">
+        <label>Data <input type="date" [value]="row.date" #date (input)="updateException(index, { date: date.value })" required></label>
+        <label class="checkbox"><input type="checkbox" [checked]="row.closed" #closed (change)="updateException(index, { closed: closed.checked, opensAt: null, closesAt: null })">Fechado</label>
+        @if (!row.closed) {
+          <label>Abertura <input type="time" [value]="row.opensAt ?? ''" #exceptionOpen (input)="updateException(index, { opensAt: exceptionOpen.value })" required></label>
+          <label>Fechamento <input type="time" [value]="row.closesAt ?? ''" #exceptionClose (input)="updateException(index, { closesAt: exceptionClose.value })" required></label>
+        }
+        <button type="button" [disabled]="busy()" (click)="removeException(index)" [attr.aria-label]="'Remover exceção ' + (index + 1)">Remover</button>
+      </div>
+    }
+    <button type="button" [disabled]="busy() || exceptions().length >= 128" (click)="addException()">Adicionar exceção</button>
+  </fieldset>
+  <div class="actions">
+    <button type="submit" class="primary" [disabled]="busy()">Salvar horário</button>
+    @if (initial()) { <button type="button" [disabled]="busy()" (click)="save.emit(null)">Herdar horário do nível superior</button> }
+    <button type="button" [disabled]="busy()" (click)="cancel.emit()">Cancelar</button>
+  </div>
+</form>

@@ -10,7 +10,8 @@
     "start": "ng serve",
     "build": "ng build",
     "lint": "eslint . --max-warnings 0",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@angular/common": "21.2.26",
@@ -26,6 +27,7 @@
     "@angular/cli": "21.2.31",
     "@angular/compiler-cli": "21.2.26",
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.1",
     "eslint": "10.15.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.74.0"

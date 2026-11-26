@@ -84,12 +84,28 @@ jobs:
           set -o pipefail
           curl --fail --silent --show-error http://127.0.0.1:8080/ | grep -F '<title>EletroMonitor</title>'
           curl --fail --silent --show-error http://127.0.0.1:8080/api/health | jq -e '(.status == "UP") and (keys == ["status"])'
-      - name: Verificar identidade e isolamento com PostgreSQL e SMTP local
+      - name: Verificar identidade, hierarquia e isolamento com PostgreSQL e SMTP local
         run: |
           set -a
           source .env
           set +a
           python3 tests/integration/identity_flow.py
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Preparar Playwright
+        working-directory: apps/web
+        run: |
+          npm ci --no-audit --no-fund
+          npm exec -- playwright install --with-deps --only-shell chromium
+      - name: Verificar cadastro de instalações no navegador
+        run: |
+          set -a
+          source .env
+          set +a
+          npm --prefix apps/web run test:e2e
       - if: failure()
         run: docker compose -f docker-compose.yml -f docker-compose.mail.yml logs --no-color
       - if: always()

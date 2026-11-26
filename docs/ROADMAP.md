@@ -53,15 +53,21 @@ Guias em [README](../README.md), [arquitetura da base](architecture/overview.md)
 
 Decisões em [ADR 0003](adr/0003-identity-and-tenancy.md), contrato em [API de identidade](api/identity.md) e execução em [Criar contas e organizações](../README.md#criar-contas-e-organizações).
 
-Passaram os quatro testes JUnit, três testes Node, ESLint e os builds da API e do Angular. O Compose executou a migração Flyway e o teste integrado com PostgreSQL e SMTP local verificou uso único dos links, recuperação, rotação e revogação de sessão, papéis, isolamento e auditoria. O navegador confirmou cadastro por e-mail, criação e edição de organização, restauração da sessão após recarregar e proteção da administração global. Gitleaks e o gate de severidade alta/crítica do Trivy passaram. A auditoria npm manteve 16 ocorrências moderadas no conjunto de dependências de desenvolvimento da CLI. O cenário integrado foi adicionado ao GitHub Actions e sua primeira execução remota está pendente.
+Passaram os quatro testes JUnit, três testes Node, ESLint e os builds da API e do Angular. O Compose executou a migração Flyway e o teste integrado com PostgreSQL e SMTP local verificou uso único dos links, recuperação, rotação e revogação de sessão, papéis, isolamento e auditoria. O navegador confirmou cadastro por e-mail, criação e edição de organização, restauração da sessão após recarregar e proteção da administração global. Gitleaks e o gate de severidade alta/crítica do Trivy passaram. A auditoria npm manteve 16 ocorrências moderadas no conjunto de dependências de desenvolvimento da CLI. O cenário integrado também passou na [primeira execução do GitHub Actions](https://github.com/Kilop206/EletroMonitor/actions/runs/45809114491).
 
 ### M03 — Energy Infrastructure
 
-**Estado** Planejada. **Dependências** M02. **Objetivo** Descrever hierarquias e alvos de medição.
+**Estado** Entregue com verificação local. **Dependências** M02. **Objetivo** Descrever hierarquias e alvos de medição.
 
 - Modelar unidade, edifício, andar, ambiente, circuito e equipamento com integridade entre organizações, área, ocupação agregada, capacidade e unidades explícitas.
 - Criar CRUD e associação das entidades, histórico auditável, regras de arquivamento e horários recorrentes com fuso IANA e exceções.
 - Implementar telas de unidades, ambientes e equipamentos. Testar criação de uma escola, vínculos inválidos, hierarquia incorreta, histórico e horário que atravessa a meia-noite.
+
+Decisões em [ADR 0004](adr/0004-installation-hierarchy.md), endpoints em [API de instalações](api/installations.md) e uso em [Cadastrar instalações](../README.md#cadastrar-instalações).
+
+Sete testes JUnit, três testes Node, ESLint e builds locais passaram. A integração com PostgreSQL verificou a rejeição de referências a outra organização, papéis, histórico, conflitos de edição, herança de agenda, exceções e arquivamento. O Playwright criou uma organização e percorreu a hierarquia de uma escola até a luminária, verificou o horário herdado e restaurou o equipamento arquivado. A atualização de V1 para V2 também preservou uma organização e uma sessão criadas com a imagem da M02.
+
+Gitleaks e o gate de severidade alta/crítica do Trivy passaram. O npm manteve 16 ocorrências moderadas nas dependências de desenvolvimento do Angular CLI, que não são distribuídas na imagem web. A suíte de integração e o cenário Playwright estão no [workflow](../.github/workflows/ci.yml).
 
 ### M04 — MQTT Infrastructure
 

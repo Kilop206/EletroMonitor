@@ -11,6 +11,8 @@ target/
 __pycache__/
 .pytest_cache/
 .pio/
+test-results/
+playwright-report/
 *.log
 *.pem
 *.key

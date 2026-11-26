@@ -1,0 +1,149 @@
+<nav class="location-nav" aria-label="Navegação das instalações">
+  <a [routerLink]="organizationLink()">Organização</a>
+  @if (!isRoot()) { <a [routerLink]="rootLink()">Unidades</a> }
+  @if (current()?.parentId; as parent) { <a [routerLink]="nodeLink(parent)">Nível superior</a> }
+</nav>
+@if (loading()) {
+  <p role="status">Consultando instalações…</p>
+} @else if (organization(); as org) {
+  @if (current(); as node) {
+    <p class="description installation-type">{{ labels[node.type] }} @if (node.unitKind) { · {{ unitLabel(node.unitKind) }} } @if (node.archivedAt) { · Arquivado }</p>
+    <h1>{{ node.name }}</h1>
+    <dl class="installation-metadata">
+      <div><dt>Capacidade elétrica estimada</dt><dd>{{ node.capacityWatts === null ? '—' : (node.capacityWatts | number:'1.0-3') + ' W' }}</dd></div>
+      <div><dt>Área</dt><dd>{{ node.areaM2 === null ? '—' : (node.areaM2 | number:'1.0-2') + ' m²' }}</dd></div>
+      <div><dt>Capacidade de ocupação</dt><dd>{{ node.occupancyCapacity === null ? '—' : (node.occupancyCapacity | number) + ' pessoas' }}</dd></div>
+    </dl>
+    @if (canEdit()) {
+      <div class="actions">
+        @if (node.archivedAt) {
+          <button type="button" [disabled]="busy()" (click)="setArchived(false)">Restaurar instalação</button>
+        } @else {
+          <button type="button" [disabled]="busy()" (click)="chooseEditor('update')">Editar instalação</button>
+          <button type="button" class="danger" [disabled]="busy()" (click)="setArchived(true)">Arquivar instalação</button>
+        }
+      </div>
+      @if (editor() === 'update') {
+        <em-installation-form [types]="[node.type]" [existing]="node" [busy]="busy()"
+          (save)="update($event.details)" (cancel)="chooseEditor(null)" />
+      }
+    }
+  } @else {
+    <h1>Instalações</h1>
+    <p class="description">{{ org.name }}</p>
+  }
+
+  @if (error()) {
+    <p role="alert" class="error">{{ error() }}</p>
+    <button type="button" [disabled]="busy()" (click)="load()">Recarregar dados</button>
+  }
+  @if (feedback()) { <p role="status" class="success">{{ feedback() }}</p> }
+
+  @if (types().length > 0) {
+    <section class="section" aria-labelledby="children-heading">
+      <div class="installation-bar">
+        <h2 id="children-heading">{{ isRoot() ? 'Unidades' : 'Instalações associadas' }}</h2>
+        <label class="checkbox"><input type="checkbox" #archived [checked]="includeArchived()" [disabled]="busy()"
+          (change)="page(0, archived.checked)">Mostrar arquivados</label>
+      </div>
+      @if (children().length > 0) {
+        <ul class="records">
+          @for (item of children(); track item.id) {
+            <li>
+              <a [routerLink]="nodeLink(item.id)">{{ item.name }}</a>
+              <span class="description">{{ labels[item.type] }} @if (item.unitKind) { · {{ unitLabel(item.unitKind) }} } @if (item.archivedAt) { · Arquivado }</span>
+            </li>
+          }
+        </ul>
+      } @else { <p class="description">Nenhuma instalação nesta página.</p> }
+      @if (offset() > 0 || children().length === pageSize) {
+        <div class="actions" aria-label="Paginação de instalações">
+          <button type="button" [disabled]="busy() || offset() === 0" (click)="page(offset() - pageSize)">Anterior</button>
+          <button type="button" [disabled]="busy() || children().length < pageSize" (click)="page(offset() + pageSize)">Próxima</button>
+        </div>
+      }
+      @if (canEdit() && !current()?.archivedAt) {
+        @if (editor() === 'create') {
+          <em-installation-form [types]="types()" [busy]="busy()" (save)="create($event)" (cancel)="chooseEditor(null)" />
+        } @else {
+          <button type="button" class="primary" [disabled]="busy()" (click)="chooseEditor('create')">{{ isRoot() ? 'Nova unidade' : 'Nova instalação associada' }}</button>
+        }
+      }
+    </section>
+  }
+
+  @if (current(); as node) {
+    @if (!node.archivedAt) {
+      <section class="section" aria-labelledby="schedule-heading">
+        <h2 id="schedule-heading">Horário de funcionamento</h2>
+        <p class="description">Fuso da organização · {{ org.timezone }}</p>
+        @if (detail()?.schedule; as ownSchedule) {
+          <ul class="records">
+            @for (row of ownSchedule.weekly; track $index) {
+              <li>{{ dayLabel(row.day) }} · {{ row.opensAt.slice(0, 5) }}–{{ row.closesAt.slice(0, 5) }}</li>
+            } @empty { <li>Sem horários semanais no calendário próprio.</li> }
+            @for (row of ownSchedule.exceptions; track row.date) {
+              <li>{{ row.date }} · {{ row.closed ? 'Fechado' : (row.opensAt?.slice(0, 5) ?? '') + '–' + (row.closesAt?.slice(0, 5) ?? '') }}</li>
+            }
+          </ul>
+        } @else { <p>Usa o horário mais próximo na hierarquia, quando disponível.</p> }
+        @if (canEdit()) {
+          @if (editor() === 'schedule') {
+            <em-schedule-form [initial]="detail()?.schedule ?? null" [busy]="busy()"
+              (save)="saveSchedule($event)" (cancel)="chooseEditor(null)" />
+          } @else {
+            <button type="button" [disabled]="busy()" (click)="chooseEditor('schedule')">Configurar horário</button>
+          }
+        }
+        <form class="inline-form" (submit)="preview($event)">
+          <label>Data e hora no seu fuso local <input name="at" type="datetime-local"></label>
+          <button type="submit" [disabled]="busy()">Verificar funcionamento</button>
+        </form>
+        @if (status(); as result) {
+          <p role="status">
+            @switch (result.state) {
+              @case ('OPEN') { Em funcionamento pelo horário configurado. }
+              @case ('CLOSED') { Fora do horário configurado. }
+              @case ('UNCONFIGURED') { Nenhum horário configurado na hierarquia. }
+            }
+            @if (result.sourceId && result.sourceId !== node.id) {
+              <a [routerLink]="nodeLink(result.sourceId)">Ver instalação que define o horário</a>
+            }
+          </p>
+        }
+      </section>
+    }
+    @if (canEdit()) {
+      <section class="section" aria-labelledby="revision-heading">
+        <h2 id="revision-heading">Histórico da instalação</h2>
+        @if (revisions(); as items) {
+          <ul class="records">
+            @for (entry of items; track entry.id) {
+              <li>
+                <strong>{{ actionLabels[entry.action] ?? entry.action }}</strong>
+                <span class="description">{{ entry.occurredAt | date:'dd/MM/yyyy HH:mm' }} · <code>{{ entry.actorId }}</code></span>
+                <details>
+                  <summary>Dados da alteração</summary>
+                  @if (entry.previous) { <h3>Antes</h3><pre>{{ entry.previous | json }}</pre> }
+                  <h3>Depois</h3><pre>{{ entry.current | json }}</pre>
+                </details>
+              </li>
+            } @empty { <li>Nenhuma alteração nesta página.</li> }
+          </ul>
+          @if (historyOffset() > 0 || items.length === pageSize) {
+            <div class="actions" aria-label="Paginação do histórico da instalação">
+              <button type="button" [disabled]="busy() || historyOffset() === 0" (click)="showHistory(historyOffset() - pageSize)">Anterior</button>
+              <button type="button" [disabled]="busy() || items.length < pageSize" (click)="showHistory(historyOffset() + pageSize)">Próxima</button>
+            </div>
+          }
+        } @else {
+          <button type="button" [disabled]="busy()" (click)="showHistory(0)">Carregar histórico</button>
+        }
+      </section>
+    }
+  }
+} @else {
+  <h1>Instalações</h1>
+  <p role="alert" class="error">{{ error() }}</p>
+  <button type="button" (click)="load()">Tentar novamente</button>
+}

@@ -4,17 +4,20 @@ import java.time.DateTimeException;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import org.eletromonitor.identity.AuditLog;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
-class OrganizationService {
+public class OrganizationService {
+    private static final Set<String> ADMIN_ROLES = Set.of("ORGANIZATION_ADMIN", "SUPER_ADMIN");
     private static final String ACCESSIBLE_ORGANIZATIONS = """
         SELECT o.id, o.name, o.timezone,
                CASE WHEN u.super_admin THEN 'SUPER_ADMIN' ELSE m.role END AS role
@@ -32,7 +35,7 @@ class OrganizationService {
         this.audit = audit;
     }
 
-    record View(UUID id, String name, String timezone, String role) {}
+    public record View(UUID id, String name, String timezone, String role) {}
     record Member(UUID userId, String displayName, OrganizationRole role) {}
     record Event(long id, UUID actorId, String action, UUID targetId, OffsetDateTime occurredAt) {}
 
@@ -41,7 +44,7 @@ class OrganizationService {
             .param("actor", actor).param("offset", offset).param("limit", limit).query(View.class).list();
     }
 
-    View requireMembership(UUID actor, UUID organization) {
+    public View requireMembership(UUID actor, UUID organization) {
         return jdbc.sql(ACCESSIBLE_ORGANIZATIONS + " AND o.id = :id")
             .param("actor", actor).param("id", organization).query(View.class).optional().orElseThrow(OrganizationService::missing);
     }
@@ -111,9 +114,15 @@ class OrganizationService {
     }
 
     private void lockForAdministration(UUID actor, UUID organization) {
-        requireAdmin(requireMembership(actor, organization));
+        lockForChange(actor, organization, ADMIN_ROLES);
+    }
+
+    /** Must be called inside the transaction that changes organization-owned data. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lockForChange(UUID actor, UUID organization, Set<String> allowedRoles) {
+        requireRole(requireMembership(actor, organization), allowedRoles);
         jdbc.sql("SELECT id FROM organizations WHERE id = ? FOR UPDATE").param(organization).query(UUID.class).single();
-        requireAdmin(requireMembership(actor, organization));
+        requireRole(requireMembership(actor, organization), allowedRoles);
     }
 
     private void requireAdditionalAdmin(UUID organization, UUID member) {
@@ -127,7 +136,11 @@ class OrganizationService {
     }
 
     private static void requireAdmin(View view) {
-        if (!List.of("ORGANIZATION_ADMIN", "SUPER_ADMIN").contains(view.role())) {
+        requireRole(view, ADMIN_ROLES);
+    }
+
+    private static void requireRole(View view, Set<String> allowedRoles) {
+        if (!allowedRoles.contains(view.role())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
     }

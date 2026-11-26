@@ -84,6 +84,11 @@ export class OrganizationPage implements OnInit {
       case 'ORGANIZATION_CREATED': return 'Organização criada';
       case 'ORGANIZATION_UPDATED': return 'Organização atualizada';
       case 'MEMBER_REMOVED': return 'Vínculo removido';
+      case 'INSTALLATION_CREATED': return 'Instalação cadastrada';
+      case 'INSTALLATION_UPDATED': return 'Instalação atualizada';
+      case 'INSTALLATION_SCHEDULE_UPDATED': return 'Horário de instalação alterado';
+      case 'INSTALLATION_ARCHIVED': return 'Instalação arquivada';
+      case 'INSTALLATION_RESTORED': return 'Instalação restaurada';
       default: return action.startsWith('MEMBER_ROLE_') ? `Papel atribuído: ${roleLabel(action.slice(12))}` : action;
     }
   }

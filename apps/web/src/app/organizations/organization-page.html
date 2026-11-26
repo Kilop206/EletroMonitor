@@ -5,6 +5,7 @@
 @if (organization(); as current) {
   <h1>{{ current.name }}</h1>
   <p class="description">{{ roleLabel(current.role) }} · {{ current.timezone }}</p>
+  <a [routerLink]="['/organizacoes', current.id, 'instalacoes']">Instalações</a>
   @if (admin()) {
     <section class="section" aria-labelledby="settings-heading">
       <h2 id="settings-heading">Configurações da organização</h2>
@@ -55,7 +56,7 @@
             <span class="description">{{ entry.occurredAt | date:'dd/MM/yyyy HH:mm' }}</span>
             <span class="description">Conta responsável: <code>{{ entry.actorId }}</code></span>
             @if (entry.targetId && entry.targetId !== current.id) {
-              <span class="description">Conta afetada: <code>{{ entry.targetId }}</code></span>
+              <span class="description">{{ entry.action.startsWith('INSTALLATION_') ? 'Instalação afetada' : 'Conta afetada' }} <code>{{ entry.targetId }}</code></span>
             }
           </li>
         } @empty { <li>Nenhum registro nesta página.</li> }

@@ -2,7 +2,7 @@
 
 Plataforma open-source para monitoramento do consumo elétrico e identificação de desperdícios em escolas, residências, empresas e outras instalações.
 
-O repositório inclui a base Angular e Spring Boot, autenticação por e-mail e gestão de organizações. O [roadmap](docs/ROADMAP.md) acompanha os módulos e os critérios do MVP. A [auditoria inicial](docs/architecture/repository-audit.md) registra a situação do repositório antes das primeiras alterações.
+O repositório inclui a base Angular e Spring Boot, autenticação por e-mail e gestão de organizações e instalações. O [roadmap](docs/ROADMAP.md) acompanha os módulos e os critérios do MVP. A [auditoria inicial](docs/architecture/repository-audit.md) registra a situação do repositório antes das primeiras alterações.
 
 ## Iniciar com Docker Compose
 
@@ -26,6 +26,10 @@ Abra **Criar conta**, informe um endereço de teste e consulte a caixa em `http:
 Para configurar um SMTP real, use `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_AUTH`, `SMTP_STARTTLS` e `AUTH_MAIL_FROM` no ambiente da API. Ajuste `PUBLIC_URL` à origem pública HTTPS e use cookies seguros. Para inicializar o primeiro administrador global, defina `AUTH_BOOTSTRAP_EMAIL` e `AUTH_BOOTSTRAP_PASSWORD` (16–128 caracteres) antes de iniciar a API. Após o bootstrap, retire a senha do ambiente. O bootstrap cria uma conta global uma única vez e preserva as contas preexistentes.
 
 Administradores gerenciam os vínculos na página da organização. O identificador da conta que recebe o papel está em **Perfil**. A [referência da API](docs/api/identity.md) descreve os endpoints, papéis e códigos de resposta.
+
+## Cadastrar instalações
+
+Abra **Instalações** na página de uma organização. Em **Nova unidade**, selecione a categoria apropriada, como **Escola**. Cadastre os níveis seguintes em **Nova instalação associada**. Administradores e gestores de energia podem informar capacidade, área, ocupação estimada, horários semanais e exceções por data. Use **Verificar funcionamento** para consultar a rotina de um instante no fuso da organização e **Carregar histórico** para ver as alterações daquele cadastro. [Referência da API de instalações](docs/api/installations.md)
 
 ## Desenvolvimento fora dos contêineres
 
@@ -61,7 +65,9 @@ npm run build
 
 O [workflow de CI](.github/workflows/ci.yml) também verifica dependências e sobe a pilha Compose para consultar a interface e a API pelo proxy.
 
-Com uma pilha descartável e o Mailpit local, execute `python tests/integration/identity_flow.py`. Os parâmetros `--origin` e `--mailpit` aceitam portas de teste diferentes. O teste usa endereços `.test` e cria duas contas e uma organização apenas nessa pilha.
+Com uma pilha descartável e o Mailpit local, execute `python tests/integration/identity_flow.py`. Os parâmetros `--origin` e `--mailpit` aceitam portas de teste diferentes. O cenário usa endereços `.test` e cria contas e instalações nessa pilha.
+
+Para os testes de navegador, use o ambiente descartável com `AUTH_BOOTSTRAP_EMAIL` e `AUTH_BOOTSTRAP_PASSWORD` configurados. Exporte as mesmas variáveis no processo de testes. A partir de `apps/web`, execute `npm exec -- playwright install chromium` e `npm run test:e2e`. `APP_ORIGIN` escolhe outra porta ou origem de teste, e `PLAYWRIGHT_CHANNEL=chrome` usa uma instalação local do Google Chrome. O workflow do GitHub também roda esse cenário.
 
 ## Documentação
 
