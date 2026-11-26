@@ -1,0 +1,18 @@
+<header class="site-header">
+  <a class="brand" routerLink="/">Eletro<span class="brand-accent">Monitor</span></a>
+  <nav aria-label="Navegação principal">
+    @if (session.profile(); as profile) {
+      <a routerLink="/organizacoes" routerLinkActive="active">Organizações</a>
+      @if (profile.superAdmin) {
+        <a routerLink="/administracao" routerLinkActive="active">Administração</a>
+      }
+      <a routerLink="/perfil" routerLinkActive="active">Perfil</a>
+    } @else {
+      <a routerLink="/entrar" routerLinkActive="active">Entrar</a>
+      <a routerLink="/cadastro" routerLinkActive="active">Criar conta</a>
+    }
+  </nav>
+</header>
+<main>
+  <router-outlet />
+</main>

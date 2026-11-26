@@ -1,0 +1,71 @@
+<p><a routerLink="/organizacoes">Voltar às organizações</a></p>
+@if (loading()) { <p role="status">Consultando organização…</p> }
+@if (problem()) { <p role="alert" class="error">{{ problem() }}</p> }
+@if (feedback()) { <p role="status" class="success">{{ feedback() }}</p> }
+@if (organization(); as current) {
+  <h1>{{ current.name }}</h1>
+  <p class="description">{{ roleLabel(current.role) }} · {{ current.timezone }}</p>
+  @if (admin()) {
+    <section class="section" aria-labelledby="settings-heading">
+      <h2 id="settings-heading">Configurações da organização</h2>
+      <form (submit)="save($event)">
+        <label>Nome da organização <input name="name" [value]="current.name" maxlength="160" required></label>
+        <label>Fuso horário <input name="timezone" [value]="current.timezone" maxlength="100" required></label>
+        <button type="submit" class="primary" [disabled]="pending()">Salvar alterações</button>
+      </form>
+    </section>
+    <section class="section" aria-labelledby="members-heading">
+      <h2 id="members-heading">Membros</h2>
+      <form class="inline-form" (submit)="grant($event)">
+        <label>ID da conta <input name="userId" maxlength="36" minlength="36" required></label>
+        <label>Papel <select name="role">
+          <option value="VIEWER">Leitor</option>
+          @for (role of roles; track role[0]) { @if (role[0] !== 'VIEWER') { <option [value]="role[0]">{{ role[1] }}</option> } }
+        </select></label>
+        <button type="submit" class="primary" [disabled]="pending()">Conceder acesso</button>
+      </form>
+      <ul class="records">
+        @for (member of members(); track member.userId) {
+          <li>
+            <strong>{{ member.displayName }}</strong>
+            <form class="inline-form" (submit)="grant($event, member.userId)">
+              <label>Papel de {{ member.displayName }} <select name="role">
+                @for (role of roles; track role[0]) {
+                  <option [value]="role[0]" [selected]="role[0] === member.role">{{ role[1] }}</option>
+                }
+              </select></label>
+              <button type="submit" [disabled]="pending()">Atualizar papel</button>
+              <button type="button" class="danger" [disabled]="pending()" (click)="remove(member.userId)">Remover vínculo</button>
+            </form>
+          </li>
+        } @empty { <li>Nenhum membro nesta página.</li> }
+      </ul>
+      @if (offset() || members().length === pageSize) {
+        <div class="actions" aria-label="Paginação dos membros">
+          <button type="button" [disabled]="pending() || !offset()" (click)="page('members', offset() - pageSize)">Anterior</button>
+          <button type="button" [disabled]="pending() || members().length < pageSize" (click)="page('members', offset() + pageSize)">Próxima</button>
+        </div>
+      }
+    </section>
+    <section class="section" aria-labelledby="activity-heading">
+      <h2 id="activity-heading">Histórico de alterações</h2>
+      <ul class="records">
+        @for (entry of events(); track entry.id) {
+          <li><strong>{{ eventLabel(entry.action) }}</strong>
+            <span class="description">{{ entry.occurredAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            <span class="description">Conta responsável: <code>{{ entry.actorId }}</code></span>
+            @if (entry.targetId && entry.targetId !== current.id) {
+              <span class="description">Conta afetada: <code>{{ entry.targetId }}</code></span>
+            }
+          </li>
+        } @empty { <li>Nenhum registro nesta página.</li> }
+      </ul>
+      @if (activityOffset() || events().length === pageSize) {
+        <div class="actions" aria-label="Paginação do histórico">
+          <button type="button" [disabled]="pending() || !activityOffset()" (click)="page('activity', activityOffset() - pageSize)">Anterior</button>
+          <button type="button" [disabled]="pending() || events().length < pageSize" (click)="page('activity', activityOffset() + pageSize)">Próxima</button>
+        </div>
+      }
+    </section>
+  }
+}

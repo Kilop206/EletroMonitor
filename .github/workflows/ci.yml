@@ -1,0 +1,96 @@
+name: Verificação
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: apps/api/pom.xml
+      - run: mvn -B -ntp -f apps/api/pom.xml verify
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git --no-banner --redact /repo
+      - name: Dependências
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Preparar credencial efêmera
+        run: |
+          printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 32)" > .env
+          printf 'AUTH_SIGNING_KEY=%s\n' "$(openssl rand -base64 32)" >> .env
+          printf 'AUTH_BOOTSTRAP_EMAIL=m02-admin@eletromonitor.test\n' >> .env
+          printf 'AUTH_BOOTSTRAP_PASSWORD=%s\n' "$(openssl rand -hex 32)" >> .env
+      - run: docker compose -f docker-compose.yml -f docker-compose.mail.yml config --quiet
+      - run: docker compose -f docker-compose.yml -f docker-compose.mail.yml up --build --wait --wait-timeout 120
+      - name: Verificar a interface e a API pelo proxy
+        run: |
+          set -o pipefail
+          curl --fail --silent --show-error http://127.0.0.1:8080/ | grep -F '<title>EletroMonitor</title>'
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/health | jq -e '(.status == "UP") and (keys == ["status"])'
+      - name: Verificar identidade e isolamento com PostgreSQL e SMTP local
+        run: |
+          set -a
+          source .env
+          set +a
+          python3 tests/integration/identity_flow.py
+      - if: failure()
+        run: docker compose -f docker-compose.yml -f docker-compose.mail.yml logs --no-color
+      - if: always()
+        run: docker compose -f docker-compose.yml -f docker-compose.mail.yml down --volumes

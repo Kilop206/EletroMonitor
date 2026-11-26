@@ -1,0 +1,19 @@
+services:
+  api:
+    environment:
+      AUTH_MAIL_FROM: local@eletromonitor.test
+      AUTH_SECURE_COOKIES: 'false'
+      PUBLIC_URL: http://127.0.0.1:${WEB_PORT:-8080}
+      SMTP_HOST: mailpit
+      SMTP_PORT: '1025'
+      SMTP_USERNAME: ''
+      SMTP_PASSWORD: ''
+      SMTP_AUTH: 'false'
+      SMTP_STARTTLS: 'false'
+  mailpit:
+    image: axllent/mailpit:v1.27.4
+    environment:
+      MP_MAX_MESSAGES: 100
+    ports:
+      - '127.0.0.1:${MAILPIT_PORT:-8025}:8025'
+    mem_limit: 96m

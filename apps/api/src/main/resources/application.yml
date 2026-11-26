@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: eletromonitor-api
+  datasource:
+    url: ${DATABASE_JDBC_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 2500
+      initialization-fail-timeout: -1
+  mvc:
+    log-request-details: false
+    problemdetails:
+      enabled: true
+  mail:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:true}
+      mail.smtp.starttls.required: ${SMTP_STARTTLS:true}
+      mail.smtp.ssl.checkserveridentity: true
+      mail.smtp.connectiontimeout: 3000
+      mail.smtp.timeout: 3000
+      mail.smtp.writetimeout: 3000
+
+server:
+  forward-headers-strategy: none
+  error:
+    include-message: never
+
+eletromonitor:
+  auth:
+    signing-key: ${AUTH_SIGNING_KEY}
+    public-url: ${PUBLIC_URL:http://127.0.0.1:8080}
+    secure-cookies: ${AUTH_SECURE_COOKIES:true}
+    mail-from: ${AUTH_MAIL_FROM:}
+    bootstrap-email: ${AUTH_BOOTSTRAP_EMAIL:}
+    bootstrap-password: ${AUTH_BOOTSTRAP_PASSWORD:}
+    trusted-proxy: ${AUTH_TRUSTED_PROXY:false}
+
+management:
+  health:
+    mail:
+      enabled: false
+  endpoints:
+    web:
+      base-path: /api
+      discovery:
+        enabled: false
+      exposure:
+        include: health
+      path-mapping:
+        health: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: false

@@ -1,0 +1,67 @@
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-eletromonitor}
+      POSTGRES_USER: ${POSTGRES_USER:-eletromonitor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no ambiente ou no .env}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 256m
+    cpus: 1.0
+
+  api:
+    build: ./apps/api
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8081
+      DATABASE_JDBC_URL: jdbc:postgresql://database:5432/${POSTGRES_DB:-eletromonitor}
+      DATABASE_USER: ${POSTGRES_USER:-eletromonitor}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no ambiente ou no .env}
+      AUTH_SIGNING_KEY: ${AUTH_SIGNING_KEY:?Defina AUTH_SIGNING_KEY no ambiente ou no .env}
+      AUTH_TRUSTED_PROXY: 'true'
+      AUTH_SECURE_COOKIES: ${AUTH_SECURE_COOKIES:-true}
+      AUTH_BOOTSTRAP_EMAIL: ${AUTH_BOOTSTRAP_EMAIL:-}
+      AUTH_BOOTSTRAP_PASSWORD: ${AUTH_BOOTSTRAP_PASSWORD:-}
+      AUTH_MAIL_FROM: ${AUTH_MAIL_FROM:-}
+      PUBLIC_URL: ${PUBLIC_URL:-http://127.0.0.1:8080}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-false}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:8081/api/health]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 25s
+    init: true
+    mem_limit: 384m
+    cpus: 1.0
+
+  web:
+    build: ./apps/web
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8080}:8080'
+    healthcheck:
+      test: [CMD, wget, -q, --spider, http://127.0.0.1:8080/]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    mem_limit: 64m
+    cpus: 0.5
+
+volumes:
+  database:

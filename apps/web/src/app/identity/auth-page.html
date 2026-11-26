@@ -1,0 +1,38 @@
+<section class="auth-panel">
+  <h1>{{ title }}</h1>
+  @if (success()) {
+    <p role="status" class="success">{{ success() }}</p>
+    <a routerLink="/entrar">Ir para o login</a>
+  } @else if ((mode === 'confirm' || mode === 'reset-password') && !hasToken) {
+    <p role="alert">Abra o link que você recebeu por e-mail para continuar.</p>
+    <a [routerLink]="mode === 'confirm' ? '/cadastro' : '/recuperar-senha'">Solicitar um link</a>
+  } @else {
+    @if (mode === 'register' || mode === 'forgot-password') {
+      <p class="description">Informe seu e-mail para receber um link de uso único.</p>
+    }
+    <form (submit)="submit($event)">
+      @if (mode === 'login' || mode === 'register' || mode === 'forgot-password') {
+        <label>E-mail <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      }
+      @if (mode === 'confirm') {
+        <label>Nome de exibição <input name="name" autocomplete="name" maxlength="120" required></label>
+      }
+      @if (mode === 'login' || mode === 'confirm' || mode === 'reset-password') {
+        <label>Senha
+          <input name="password" type="password" [autocomplete]="mode === 'login' ? 'current-password' : 'new-password'"
+            [attr.minlength]="mode === 'login' ? 1 : 12" maxlength="128" required>
+        </label>
+        @if (mode !== 'login') { <span class="description">Use pelo menos 12 caracteres.</span> }
+      }
+      @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+      <button type="submit" class="primary" [disabled]="pending()">
+        {{ pending() ? 'Enviando…' : (mode === 'register' || mode === 'forgot-password' ? 'Enviar link' : title) }}
+      </button>
+    </form>
+    @if (mode === 'login') {
+      <p><a routerLink="/recuperar-senha">Esqueci minha senha</a></p>
+    } @else if (mode === 'register' || mode === 'forgot-password') {
+      <p><a routerLink="/entrar">Voltar ao login</a></p>
+    }
+  }
+</section>

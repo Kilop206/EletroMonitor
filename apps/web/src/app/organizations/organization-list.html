@@ -1,0 +1,35 @@
+<h1>{{ adminView ? 'Administração' : 'Organizações' }}</h1>
+@if (adminView) { <p class="description">Gerencie as organizações cadastradas na plataforma.</p> }
+@if (loading()) {
+  <p role="status">Consultando organizações…</p>
+} @else if (listError()) {
+  <p role="alert" class="error">{{ listError() }}</p>
+  <button type="button" (click)="load(offset())">Tentar novamente</button>
+} @else {
+  @if (organizations().length === 0) {
+    <p class="description">{{ offset() ? 'Fim da lista.' : 'Sua conta ainda não tem acesso a uma organização. Crie uma abaixo ou compartilhe o ID do seu perfil com um administrador.' }}</p>
+  } @else {
+    <ul class="records">
+      @for (organization of organizations(); track organization.id) {
+        <li><a [routerLink]="['/organizacoes', organization.id]">{{ organization.name }}</a>
+          <span class="description">{{ roleLabel(organization.role) }} · {{ organization.timezone }}</span></li>
+      }
+    </ul>
+  }
+  @if (offset() || organizations().length === pageSize) {
+    <div class="actions" aria-label="Paginação das organizações">
+      <button type="button" [disabled]="!offset()" (click)="load(offset() - pageSize)">Anterior</button>
+      <button type="button" [disabled]="organizations().length < pageSize" (click)="load(offset() + pageSize)">Próxima</button>
+    </div>
+  }
+}
+<section class="section" aria-labelledby="create-heading">
+  <h2 id="create-heading">Nova organização</h2>
+  <form (submit)="create($event)">
+    <label>Nome da organização <input name="name" maxlength="160" required></label>
+    <label>Fuso horário <input name="timezone" [value]="defaultZone" maxlength="100" required></label>
+    <span class="description">Use um fuso IANA, como America/Sao_Paulo.</span>
+    @if (formError()) { <p role="alert" class="error">{{ formError() }}</p> }
+    <button type="submit" class="primary" [disabled]="saving()">{{ saving() ? 'Criando…' : 'Criar organização' }}</button>
+  </form>
+</section>
