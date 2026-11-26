@@ -14,6 +14,7 @@ from paho.mqtt import client as mqtt
 
 from mqtt_contract_checks import FIXTURES, encode, validate
 import simulator_flow
+import telemetry_flow
 
 CONTROL = "$CONTROL/dynamic-security/v1"
 
@@ -86,7 +87,7 @@ def command(admin, commands):
             return
 
 
-def run(owner, other, organization, other_id, organization_settings, directory, port):
+def run(owner, other, organization, other_id, organization_settings, directory, port, ingest_mode, fault_container):
     ca = directory / "ca.crt"
     admin_password = (directory / "admin-password").read_text(encoding="ascii").strip()
     path = organization + "/devices"
@@ -176,7 +177,8 @@ def run(owner, other, organization, other_id, organization_settings, directory, 
                 probe.abrupt_disconnect()
                 assert validate(status_topic, observer.messages.get(timeout=8).payload)["reason"] == "CONNECTION_LOST"
                 assert owner.organization("GET", first_path + "/connection", 200)["state"] == "OFFLINE"
-                simulator_flow.run(observer, a, ca, port)
+                readings = simulator_flow.run(observer, a, ca, port)
+                telemetry_flow.verify_simulator_history(owner, first_path, readings, ingest_mode == "demo")
         finally:
             command(admin, [{"command": "deleteClient", "username": observer_name}, {"command": "deleteRole", "rolename": observer_name}])
 
@@ -192,6 +194,9 @@ def run(owner, other, organization, other_id, organization_settings, directory, 
         assert online.disconnected.wait(8) and revoked["credentialState"] == "REVOKED"
     with device_client(port, ca, latest) as rejected:
         assert rejected.connected.get(timeout=8).is_failure
+    telemetry_flow.run(owner, other, organization, second_path, unit["id"],
+                       lambda credential, **kwargs: device_client(port, ca, credential, **kwargs),
+                       ingest_mode == "demo", fault_container)
     owner.organization("PUT", first_path, 200, {"version": revoked["version"], "name": first["name"], "installationId": None})
     second_device_path = second_path + "/" + second["id"]
     other.organization("PUT", second_device_path, 200, {"version": b["device"]["version"], "name": second["name"], "installationId": None})

@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 from collections import Counter
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from queue import Empty
 from tempfile import TemporaryDirectory
@@ -32,9 +33,10 @@ def run(observer, credential, ca, port):
         }
         scenario_path = directory / "scenario.json"
         scenario_path.write_text(json.dumps(scenario), encoding="utf-8")
+        start = (datetime.now(UTC) - timedelta(seconds=40)).isoformat()
         process = subprocess.run(
             [sys.executable, "-m", "simulator", "--scenario", str(scenario_path), "--devices", "1",
-             "--interval", "1", "--steps", "10", "--start", "2026-11-23T10:00:00Z",
+             "--interval", "1", "--steps", "10", "--start", start,
              "--broker", "127.0.0.1", "--ca", str(ca.resolve()), "--port", str(port), "--credentials", str(path)],
             check=False, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=25,
             env={**os.environ, "PYTHONUTF8": "1"},
@@ -61,3 +63,4 @@ def run(observer, credential, ca, port):
     assert sum(item["uptimeSeconds"] == 0 for item in messages["heartbeat"]) == 2
     assert sum(item.get("energyTotalKwh") == 0 for item in readings) == 2
     print("Simulador MQTT publicou cenários com queda, retorno, duplicação, atraso, falha e reinicialização.")
+    return readings

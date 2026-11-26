@@ -41,13 +41,26 @@ def generate(destination):
             output = destination / file
             output.write_bytes((directory / file).read_bytes())
             output.chmod(0o600 if file == "server.key" else 0o644)
-        # A bind-mount of the file gives the non-root API read access. The host directory is private.
-        admin = destination / "admin-password"
-        admin.write_text(secrets.token_urlsafe(32) + "\n", encoding="ascii")
-        admin.chmod(0o644)
+        write_password(destination / "admin-password")
+        write_password(destination / "ingestion-password")
+
+
+def write_password(path):
+    # The host directory is private. Bind mounts expose only this file to the API UID.
+    with path.open("x", encoding="ascii") as output:
+        output.write(secrets.token_urlsafe(32) + "\n")
+    path.chmod(0o644)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, default=Path(".mqtt-local"))
-    generate(parser.parse_args().directory)
+    parser.add_argument("--add-ingestion-password", action="store_true")
+    args = parser.parse_args()
+    if args.add_ingestion_password:
+        try:
+            write_password(args.directory / "ingestion-password")
+        except (FileExistsError, FileNotFoundError):
+            parser.exit(1, "Use um diretório TLS existente e sem senha de ingestão.\n")
+    else:
+        generate(args.directory)

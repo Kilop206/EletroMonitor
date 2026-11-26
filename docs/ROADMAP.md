@@ -96,11 +96,15 @@ O simulador utiliza cenários em JSON e mantém as leituras não confirmadas em 
 
 ### M06 — Telemetry Ingestion
 
-**Estado** Planejada. **Dependências** M04 e M05 para aceitação. **Objetivo** Tornar as leituras consultáveis com consistência.
+**Estado** Entregue com verificação local. **Dependências** M04 e M05 para aceitação. **Objetivo** Tornar as leituras consultáveis com consistência.
 
 - Implementar ingestão assinante, autenticação do dispositivo provisionado, validação de contrato, limites de payload, relógio, deduplicação transacional e confirmação manual.
 - Persistir leituras e presença no PostgreSQL com índices compostos, consultas paginadas, retenção configurável e distinção entre timestamp do evento e de recepção.
 - Cobrir rejeição de simulação em produção, reinício, ausência, mensagens concorrentes, atraso, resposta após commit, falhas de armazenamento e reentrega.
+
+Em 2026-11-26, a migração Flyway V4 foi testada com PostgreSQL e Mosquitto reais. A suíte confirmou a validação do contrato, a separação de origem, a proteção entre organizações, a paginação com horários iguais, a preservação de leituras atrasadas e a presença após LWT. Um bloqueio temporário no PostgreSQL confirmou a reentrega de uma mensagem QoS 1 com uma única amostra persistida. A tarefa de expiração removeu payloads vencidos e preservou o recibo ainda dentro da janela de deduplicação. O simulador publicou dados consultáveis pela API de demonstração.
+
+A ingestão tem uma sessão por broker e usa PostgreSQL como fonte do histórico. A projeção InfluxDB permanece na M18. [API e política de retenção](api/telemetry.md) · [ADR 0002](adr/0002-telemetry-consistency.md)
 
 ### M07 — Energy Calculation Engine
 

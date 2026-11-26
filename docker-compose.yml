@@ -16,7 +16,9 @@ services:
     cpus: 1.0
 
   api:
-    build: ./apps/api
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
     depends_on:
       database:
         condition: service_healthy

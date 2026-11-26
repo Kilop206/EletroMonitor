@@ -14,7 +14,9 @@ Configure o LWT antes de conectar, em `status`, com `state: OFFLINE`, `reason: C
 
 Os [esquemas JSON Schema 2020-12](../../packages/mqtt-contracts/v1) e as [mensagens de teste simuladas](../../packages/mqtt-contracts/examples/messages.v1.json) descrevem os cinco payloads. `schemaVersion`, `messageId`, `deviceId` e `timestamp` fazem parte de todo envelope. Os dados têm até 16 KiB em JSON UTF-8. `MEASURED` identifica medidas do hardware. `ESTIMATED` carrega hipóteses explícitas de tensão nominal e fator de potência. Tensão e corrente são RMS. `activePower` é W, `apparentPower` é VA e `energyTotalKwh` é um contador acumulado de energia importada. Movimento é apenas uma observação, e amostras de testes incluem `simulated: true`.
 
-Use a [CLI de validação](../../packages/mqtt-contracts/validate.py) para verificar um arquivo antes de publicar em um ambiente de teste, passando tópico completo e caminho JSON. A ferramenta resolve os esquemas localmente. O broker controla conexão e acesso aos tópicos. A validação dos payloads recebidos pela aplicação entra na M06.
+Use a CLI de validação para verificar um arquivo antes de publicar em um ambiente de teste, passando tópico completo e caminho JSON. A ferramenta e a API carregam os mesmos esquemas locais. O broker controla conexão e acesso aos tópicos. [CLI de validação](../../packages/mqtt-contracts/validate.py) · [Ingestão e histórico](telemetry.md)
+
+A API provisiona a conta interna `eletromonitor-ingestion-v1` com a senha de `ingestion-password`. A conta assina e recebe os quatro tópicos de dados. A credencial administrativa continua responsável pelo provisionamento e pela gestão das contas. Se for preciso rotacionar uma senha de serviço, atualize a respectiva conta no Mosquitto antes de reiniciar a API com o novo arquivo. [Procedimento do Dynamic Security](https://mosquitto.org/documentation/dynamic-security/)
 
 ## API de dispositivos
 

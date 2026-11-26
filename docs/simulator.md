@@ -24,6 +24,7 @@ MQTT_PORT=18885
 MQTT_BIND_ADDRESS=127.0.0.1
 MQTT_PUBLIC_HOST=localhost
 MQTT_TLS_DIR=./.mqtt-demo/tls
+MQTT_INGEST_MODE=DEMO
 ```
 
 Crie os certificados de demonstração e inicie a pilha com um nome de projeto reservado a ela. Dessa forma, o PostgreSQL, o broker, os volumes, as credenciais e as portas ficam separados da instalação que recebe dados medidos.
@@ -58,7 +59,7 @@ Os presets `school`, `laboratory` e `industrial` cobrem salas de aula, laborató
 
 Para `delay`, `disconnect` e `sensor`, `duration` define a duração em passos. Uma duplicata preserva o ID e o payload. Uma leitura atrasada mantém o horário original. Uma falha elétrica omite as grandezas afetadas e preserva os sinais ambientais. A queda interrompe a conexão TCP e o broker publica o LWT. O reinício zera o contador de energia e a duração desde a inicialização.
 
-O modelo integra a potência ativa pelo método trapezoidal e varia temperatura, umidade, corrente, frequência, intensidade do sinal e indício de movimento. Aparelhos industriais seguem um modelo elétrico equivalente monofásico. A indicação de movimento é uma variável do cenário e não mede ocupação real. O buffer MQTT é local e limitado. Uma execução finita pode terminar antes de liberar leituras atrasadas ou antes de reconectar. A M06 adicionará validação na ingestão, armazenamento e consulta do histórico. [Contrato MQTT](api/mqtt.md)
+O modelo integra a potência ativa pelo método trapezoidal e varia temperatura, umidade, corrente, frequência, intensidade do sinal e indício de movimento. Aparelhos industriais seguem um modelo elétrico equivalente monofásico. A indicação de movimento é uma variável do cenário e não mede ocupação real. O buffer MQTT é local e limitado. Uma execução finita pode terminar antes de liberar leituras atrasadas ou antes de reconectar. Para consultar as leituras persistidas ao acelerar o relógio, escolha `--start` de modo que o cenário permaneça dentro da janela aceita pela ingestão. [API de histórico e presença](api/telemetry.md)
 
 ## Verificar
 

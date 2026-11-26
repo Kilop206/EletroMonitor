@@ -1,0 +1,4 @@
+**
+!apps/api/pom.xml
+!apps/api/src/**
+!packages/mqtt-contracts/v1/*.schema.json

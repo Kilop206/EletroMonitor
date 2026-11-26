@@ -41,6 +41,9 @@ services:
       MQTT_PUBLIC_PORT: ${MQTT_PORT:-8883}
       MQTT_CA_FILE: /run/mqtt/ca.crt
       MQTT_ADMIN_PASSWORD_FILE: /run/mqtt/admin-password
+      MQTT_INGESTION_PASSWORD_FILE: /run/mqtt/ingestion-password
+      MQTT_INGEST_MODE: ${MQTT_INGEST_MODE:-PRODUCTION}
+      TELEMETRY_RETENTION_DAYS: ${TELEMETRY_RETENTION_DAYS:-90}
     volumes:
       - type: bind
         source: ${MQTT_TLS_DIR:-./.mqtt-local}/ca.crt
@@ -50,6 +53,11 @@ services:
       - type: bind
         source: ${MQTT_TLS_DIR:-./.mqtt-local}/admin-password
         target: /run/mqtt/admin-password
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${MQTT_TLS_DIR:-./.mqtt-local}/ingestion-password
+        target: /run/mqtt/ingestion-password
         read_only: true
         bind: { create_host_path: false }
 

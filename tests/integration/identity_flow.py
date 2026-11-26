@@ -80,7 +80,7 @@ def register(browser, mailbox, email, display_name, password):
     return browser.login(email.upper(), password)
 
 
-def run(origin, mail_origin, mqtt_directory=None, mqtt_port=8883):
+def run(origin, mail_origin, mqtt_directory=None, mqtt_port=8883, ingest_mode="production", fault_container=None):
     anonymous = Browser(origin)
     alice = Browser(origin)
     beatriz = Browser(origin)
@@ -133,7 +133,7 @@ def run(origin, mail_origin, mqtt_directory=None, mqtt_port=8883):
     installation_checks.run(alice, beatriz, path, second["id"], settings)
     if mqtt_directory is not None:
         import mqtt_flow
-        mqtt_flow.run(alice, beatriz, path, second["id"], settings, mqtt_directory, mqtt_port)
+        mqtt_flow.run(alice, beatriz, path, second["id"], settings, mqtt_directory, mqtt_port, ingest_mode, fault_container)
 
     bootstrap_password = os.environ.get("AUTH_BOOTSTRAP_PASSWORD")
     if bootstrap_password:
@@ -168,5 +168,7 @@ if __name__ == "__main__":
     parser.add_argument("--mailpit", default="http://127.0.0.1:8025")
     parser.add_argument("--mqtt-dir", type=Path)
     parser.add_argument("--mqtt-port", type=int, default=8883)
+    parser.add_argument("--ingest-mode", choices=("production", "demo"), default="production")
+    parser.add_argument("--fault-container", help="Contêiner PostgreSQL descartável para testar reentrega")
     options = parser.parse_args()
-    run(options.origin, options.mailpit, options.mqtt_dir, options.mqtt_port)
+    run(options.origin, options.mailpit, options.mqtt_dir, options.mqtt_port, options.ingest_mode, options.fault_container)

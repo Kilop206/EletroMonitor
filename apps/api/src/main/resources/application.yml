@@ -48,6 +48,10 @@ eletromonitor:
     public-port: ${MQTT_PUBLIC_PORT:8883}
     ca-file: ${MQTT_CA_FILE:/run/mqtt/ca.crt}
     admin-password-file: ${MQTT_ADMIN_PASSWORD_FILE:/run/mqtt/admin-password}
+    ingestion-password-file: ${MQTT_INGESTION_PASSWORD_FILE:/run/mqtt/ingestion-password}
+  telemetry:
+    mode: ${MQTT_INGEST_MODE:PRODUCTION}
+    retention-days: ${TELEMETRY_RETENTION_DAYS:90}
 
 management:
   health:
